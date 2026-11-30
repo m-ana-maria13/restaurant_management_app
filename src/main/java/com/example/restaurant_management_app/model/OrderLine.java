@@ -18,6 +18,7 @@ public class OrderLine {
     private String menuItemId;
     @ManyToOne
     @JoinColumn(name = "menuItemId", insertable = false, updatable = false)
+    @JsonIgnore// optional, menuItem nu are getter=> jackson il va ignora (el citeste getter si setter tu campurile private)
     private MenuItem menuItem;
 
     private double quantity;

@@ -4,6 +4,7 @@ package com.example.restaurant_management_app.service;
 import com.example.restaurant_management_app.model.Bill;
 import com.example.restaurant_management_app.model.Customer;
 import com.example.restaurant_management_app.model.Order;
+import com.example.restaurant_management_app.repository.IRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.example.restaurant_management_app.repository.CustomerRepository;
@@ -13,10 +14,10 @@ import java.util.List;
 @Service
 public class CustomerService {
 
-    private final CustomerRepository customerRepository;
+    private final IRepository<Customer> customerRepository;
 
     @Autowired
-    public CustomerService(CustomerRepository customerRepository) {
+    public CustomerService(IRepository<Customer>  customerRepository) {
         this.customerRepository = customerRepository;
     }
 

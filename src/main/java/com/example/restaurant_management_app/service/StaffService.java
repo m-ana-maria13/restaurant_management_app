@@ -2,6 +2,7 @@ package com.example.restaurant_management_app.service;
 
 import com.example.restaurant_management_app.model.*;
 import com.example.restaurant_management_app.repository.ChefRepository;
+import com.example.restaurant_management_app.repository.IRepository;
 import com.example.restaurant_management_app.repository.ServerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,11 +12,11 @@ import java.util.List;
 
 @Service
 public class StaffService {
-    private final ChefRepository chefRepository;
-    private final ServerRepository serverRepository;
+    private final IRepository<Chef> chefRepository;
+    private final IRepository<Server> serverRepository;
 
     @Autowired
-    public StaffService(ChefRepository chefRepository, ServerRepository serverRepository) {
+    public StaffService(IRepository<Chef> chefRepository, IRepository<Server> serverRepository) {
         this.chefRepository = chefRepository;
         this.serverRepository = serverRepository;
     }

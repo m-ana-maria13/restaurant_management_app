@@ -3,6 +3,7 @@ package com.example.restaurant_management_app.service;
 import com.example.restaurant_management_app.model.Bill;
 import com.example.restaurant_management_app.model.Customer;
 import com.example.restaurant_management_app.model.MenuItem;
+import com.example.restaurant_management_app.repository.IRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.example.restaurant_management_app.repository.MenuRepository;
@@ -11,10 +12,10 @@ import java.util.List;
 
 @Service
 public class MenuItemService {
-    private final MenuRepository menuItemRepository;
+    private final IRepository<MenuItem> menuItemRepository;
 
     @Autowired
-    public MenuItemService(MenuRepository menuItemRepo){
+    public MenuItemService(IRepository<MenuItem> menuItemRepo){
         this.menuItemRepository = menuItemRepo;
     }
 

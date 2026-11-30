@@ -1,27 +1,58 @@
 package com.example.restaurant_management_app.repository;
 
-import com.example.restaurant_management_app.model.Bill;
-import com.example.restaurant_management_app.model.Customer;
-import com.example.restaurant_management_app.model.Order;
-import com.example.restaurant_management_app.model.Table;
+import com.example.restaurant_management_app.model.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
 import java.util.ArrayList;
 import java.util.List;
 
+@Profile("mysql")
+interface JpaCustomerRepository extends JpaRepository<Customer,String> {}
+
+
+
 @Repository
-public class CustomerRepository extends InFileRepository<Customer>{
-
+public class CustomerRepository implements IRepository<Customer>{
+    private final IRepository<Customer> repository;
     private final OrderRepository orderRepository;
-    public CustomerRepository(OrderRepository orderRepository) {
-        super("src/main/resources/data/customers.json", Customer.class);
+
+    public CustomerRepository(OrderRepository orderRepository, @Value("${spring.profiles.active:file}") String activeProfile,
+                              @Autowired(required = false) JpaCustomerRepository jpaCustomerRepository ) {
         this.orderRepository = orderRepository;
+
+        if("memory".equalsIgnoreCase(activeProfile)) {
+            this.repository = new InMemoryRepository<Customer>() {
+                @Override
+                public String getId(Customer customer) {
+                    return customer.getId();
+                }
+            };
+        }
+        else if("mysql".equalsIgnoreCase(activeProfile)){
+            this.repository= new MySQLRepository<Customer>(jpaCustomerRepository) {
+                @Override
+                public String getId(Customer customer){
+                    return customer.getId();
+                }
+            };
+        }
+        else{
+            this.repository= new InFileRepository<Customer>("src/main/resources/data/customers.json", Customer.class){
+                @Override
+                public String getId(Customer customer){
+                    return  customer.getId();
+                }
+            };
+        }
+
+
+
     }
 
-    @Override
-    public String getId(Customer entity) {
-        return entity.getId();
-    }
+
 
     private void resolveOrders(Customer customer) {
         if (customer.getOrders() == null) return;
@@ -40,25 +71,23 @@ public class CustomerRepository extends InFileRepository<Customer>{
     }
 
     @Override
+    public Customer save(Customer entity) {
+        return repository.save(entity);
+    }
+
+    @Override
     public List<Customer> findAll() {
-        List<Customer> customers = readFromFile();
-
-        for (Customer customer :customers) {
-            resolveOrders(customer);
-        }
-
-        return customers;
+        return  repository.findAll();
     }
 
     @Override
     public Customer findById(String id) {
-        Customer customer = super.findById(id);
+      return  repository.findById(id);
+    }
 
-        if (customer != null) {
-            resolveOrders(customer);
-        }
-
-        return customer;
+    @Override
+    public Boolean delete(Customer entity) {
+        return repository.delete(entity);
     }
 }
 

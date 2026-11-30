@@ -22,9 +22,8 @@ public class OrderAssignment {
     private Order order;
 
     private String staffId;
-    @ManyToOne
-    @JoinColumn(name = "staffId",insertable = false, updatable = false)
-    private Staff staff;
+   // nu mai am fk, deoarece nu am tabelul staff. Verificarea daca staffId este valid se face de codul java, in service , nu de mysql
+
 
     public OrderAssignment( String orderId, String staffId) {
       //  this.id = String.valueOf(counter);

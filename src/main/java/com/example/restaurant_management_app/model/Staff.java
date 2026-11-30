@@ -6,9 +6,8 @@ import java.util.UUID;
 
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
-@Entity
-@Table(name = "staff")
-@Inheritance(strategy = InheritanceType.JOINED)
+
+@MappedSuperclass
 public abstract class Staff {
     public enum Status{
         FREE, BUSY

@@ -2,27 +2,24 @@ package com.example.restaurant_management_app.service;
 
 
 import com.example.restaurant_management_app.model.*;
+import com.example.restaurant_management_app.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.example.restaurant_management_app.repository.BillRepository;
-import com.example.restaurant_management_app.repository.CustomerRepository;
-import com.example.restaurant_management_app.repository.MenuRepository;
-import com.example.restaurant_management_app.repository.OrderRepository;
 
 import java.util.List;
 
 @Service
 public class BillService {
-    private final BillRepository billRepository;
-    private final OrderRepository orderRepository;
-    private final CustomerRepository customerRepository;
-    private final MenuRepository menuItemRepository;
+    private final IRepository<Bill> billRepository;
+    private final IRepository<Order> orderRepository;
+    private final IRepository<Customer> customerRepository;
+    private final IRepository<MenuItem> menuItemRepository;
     private final TableService tableService;
     private final OrderService orderService;
     @Autowired
-    public BillService(BillRepository billRepository, OrderRepository orderRepository,
-                       CustomerRepository customerRepository,
-                       MenuRepository menuItemRepository, TableService tableService,
+    public BillService(IRepository<Bill>  billRepository, IRepository<Order>  orderRepository,
+                       IRepository<Customer>  customerRepository,
+                       IRepository<MenuItem>  menuItemRepository, TableService tableService,
                         OrderService orderService) {
         this.billRepository = billRepository;
         this.orderRepository = orderRepository;

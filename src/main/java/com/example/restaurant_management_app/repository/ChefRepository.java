@@ -25,14 +25,16 @@ public class ChefRepository implements IRepository<Chef> {
                     return chef.getId();
                 }
             };
-        }else if("mysql".equalsIgnoreCase(activeProfile)){
+        }
+        else if("mysql".equalsIgnoreCase(activeProfile)){
             this.repository= new MySQLRepository<Chef>(jpaChefRepository) {
                 @Override
                 public String getId(Chef chef){
                     return chef.getId();
                 }
             };
-        }else{
+        }
+        else{
             this.repository= new InFileRepository<Chef>("src/main/resources/data/chefs.json", Chef.class){
                 @Override
                 public String getId(Chef chef){

@@ -18,7 +18,7 @@ public class Customer {
     private String name;
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.EAGER)
-    @JsonIgnore
+    @JsonIgnore //pt fileRepo, evita scrierea in bucla infinita; Hibernate ignora aceasta adnotare
     private List<Order> orders;
     private double discount;
 

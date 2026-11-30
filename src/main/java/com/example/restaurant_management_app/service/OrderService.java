@@ -11,17 +11,17 @@ import java.util.List;
 
 @Service
 public class OrderService {
-    private final OrderRepository orderRepository ;
-    private final CustomerRepository customerRepository ;
-    private final TableRepository tableRepository ;
+    private final IRepository<Order> orderRepository ;
+    private final IRepository<Customer> customerRepository ;
+    private final IRepository<Table> tableRepository ;
     private final TableService tableService;
-    private final MenuRepository menuItemRepository ;
+    private final IRepository<MenuItem> menuItemRepository ;
     final StaffService staffService;
 
 
     @Autowired
-    public OrderService(OrderRepository orderRepository, CustomerRepository customerRepository,
-                        TableRepository tableRepository, TableService tableService, MenuRepository menuItemRepository,
+    public OrderService(IRepository<Order>  orderRepository, IRepository<Customer>  customerRepository,
+                        IRepository<Table>  tableRepository, TableService tableService, IRepository<MenuItem>  menuItemRepository,
                          StaffService staffService) {
         this.orderRepository = orderRepository;
         this.customerRepository=customerRepository;

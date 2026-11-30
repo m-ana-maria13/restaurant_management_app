@@ -21,6 +21,7 @@ public class BillRepository implements IRepository<Bill>{
                                  // numele proprietatii pe care o cauta file/memory/db
     public BillRepository(@Value("${spring.profiles.active:file}") String activeProfile, //VALUE-> cauta in app properties
                           @Autowired(required = false) JpaBillRepository jpaBillRepository) {//
+
         if ("memory".equalsIgnoreCase(activeProfile)){
             this.repository= new InMemoryRepository<Bill>(){
                 @Override
@@ -28,14 +29,16 @@ public class BillRepository implements IRepository<Bill>{
                     return bill.getId();
                 }
             };
-        } else if("mysql".equalsIgnoreCase(activeProfile)){
+        }
+        else if("mysql".equalsIgnoreCase(activeProfile)){
             this.repository=new MySQLRepository<Bill>(jpaBillRepository) {
                 @Override
                 public String getId(Bill bill){
                     return bill.getId();
                 }
             };
-        }else{
+        }
+        else{
             this.repository=new InFileRepository<Bill>("src/main/resources/data/bills.json",Bill.class) {
                 @Override
                 public String getId(Bill bill) {

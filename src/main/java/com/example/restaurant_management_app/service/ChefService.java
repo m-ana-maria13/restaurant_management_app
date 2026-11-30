@@ -3,16 +3,17 @@ package com.example.restaurant_management_app.service;
 import com.example.restaurant_management_app.model.Bill;
 import com.example.restaurant_management_app.model.Chef;
 import com.example.restaurant_management_app.repository.ChefRepository;
+import com.example.restaurant_management_app.repository.IRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class ChefService {
-    private final ChefRepository chefRepository;
+    private final IRepository<Chef> chefRepository;
 
 
-    public  ChefService(ChefRepository chefRepository) {
+    public  ChefService(IRepository<Chef>  chefRepository) {
         this.chefRepository = chefRepository;
     }
 

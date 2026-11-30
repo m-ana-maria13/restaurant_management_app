@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
@@ -30,15 +29,17 @@ public class Order {
         @ManyToOne
         @JoinColumn(name = "tableId", insertable = false, updatable = false)
         @JsonIgnore
-        private Table table;
+        private com.example.restaurant_management_app.model.Table table;
+        //un domeniu fictiv rezervat oficial (example.com), folosit de Spring Boot ca locțiitor atunci când nu ai un
+       // domeniu propriu al unei firme.
 
         @Enumerated(EnumType.STRING)
         private Status status; //open/closed
 
-        @OneToMany(mappedBy = "order", fetch = FetchType.EAGER)
+        @OneToMany(mappedBy = "order", fetch = FetchType.EAGER,  cascade = CascadeType.ALL)
         private List<OrderLine> orderLines;
 
-        @OneToMany(mappedBy = "order", fetch = FetchType.EAGER)
+        @OneToMany(mappedBy = "order", fetch = FetchType.EAGER,  cascade = CascadeType.ALL)
         private List<OrderAssignment> assignments;
 
         private Boolean takeAway; // daca e takeaway, atunci nu se mai ocupa masa, ! nu se face delivery, vine clientul

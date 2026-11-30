@@ -10,7 +10,7 @@ import jakarta.persistence.*;
 
 
 @Entity
-@jakarta.persistence.Table(name = "tables")
+@jakarta.persistence.Table(name = "restaurant_tables")
 public class Table {
 
 
