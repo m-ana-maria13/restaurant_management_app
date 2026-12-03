@@ -29,21 +29,21 @@
         <td th:text="${item.orderId}"></td>
         <td th:text="${item.totalAmount}"></td>
 
-        <td>
-            <form th:action="@{/bill/details/{id}(id=${item.id})}" method="get">
-                <button type="submit">Details</button>
+        <td style="display: flex; flex-direction: column; gap: 6px;">
+            <form th:action="@{/bill/details/{id}(id=${item.id})}" method="get" style="margin: 0;">
+                <button type="submit" style="width: 100%;">Details</button>
             </form>
 
-            <form th:action="@{/bill/edit/{id}(id=${item.id})}" method="get">
-                <button type="submit">Edit</button>
+            <form th:action="@{/bill/edit/{id}(id=${item.id})}" method="get" style="margin: 0;">
+                <button type="submit" style="width: 100%;">Edit</button>
             </form>
 
-            <form th:action="@{/bill/{id}/delete(id=${item.id})}" method="post">
-                <button type="submit">Delete</button>
+            <form th:action="@{/bill/{id}/delete(id=${item.id})}" method="post" style="margin: 0;">
+                <button type="submit" style="width: 100%;">Delete</button>
             </form>
 
-            <form th:action="@{/bill/{id}/pay(id=${item.orderId})}" method="post">
-                <button type="submit">Pay Bill</button>
+            <form th:action="@{/bill/{id}/pay(id=${item.orderId})}" method="post" style="margin: 0;">
+                <button type="submit" style="width: 100%;">Pay Bill</button>
             </form>
         </td>
     </tr>

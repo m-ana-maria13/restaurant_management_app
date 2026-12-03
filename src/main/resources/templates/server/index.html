@@ -29,17 +29,17 @@
         <td th:text="${item.name}"></td>
         <td th:text="${item.designation}"></td>
 
-        <td>
-            <form th:action="@{/server/details/{id}(id=${item.id})}" method="get">
-                <button type="submit">Details</button>
+        <td style="display: flex; flex-direction: column; gap: 6px;">
+            <form th:action="@{/server/details/{id}(id=${item.id})}" method="get" style="margin: 0;">
+                <button type="submit" style="width: 100%;">Details</button>
             </form>
 
-            <form th:action="@{/server/edit/{id}(id=${item.id})}" method="get">
-                <button type="submit">Edit</button>
+            <form th:action="@{/server/edit/{id}(id=${item.id})}" method="get" style="margin: 0;">
+                <button type="submit" style="width: 100%;">Edit</button>
             </form>
 
-            <form th:action="@{/server/{id}/delete(id=${item.id})}" method="post">
-                <button type="submit">Delete</button>
+            <form th:action="@{/server/{id}/delete(id=${item.id})}" method="post" style="margin: 0;">
+                <button type="submit" style="width: 100%;">Delete</button>
             </form>
         </td>
     </tr>
