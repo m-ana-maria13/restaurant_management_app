@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Select Storage Mode</title>
+</head>
+<body>
+
+<h1>Select Storage Mode</h1>
+<p>Choose where to store data (locked until application restart):</p>
+
+<form th:action="@{/select-storage}" method="post">
+    <button type="submit" name="mode" value="mysql">MySQL</button>
+    <button type="submit" name="mode" value="file">File (JSON)</button>
+    <button type="submit" name="mode" value="memory">Memory</button>
+</form>
+
+</body>
+</html>
