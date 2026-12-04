@@ -1,10 +1,9 @@
 package com.example.restaurant_management_app.service;
 
 import com.example.restaurant_management_app.model.*;
-import com.example.restaurant_management_app.repository.ChefRepository;
 import com.example.restaurant_management_app.repository.IRepository;
-import com.example.restaurant_management_app.repository.ServerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -12,44 +11,77 @@ import java.util.List;
 
 @Service
 public class StaffService {
-    private final IRepository<Chef> chefRepository;
-    private final IRepository<Server> serverRepository;
+    private final StorageModeService storageModeService;
 
-    @Autowired
-    public StaffService(IRepository<Chef> chefRepository, IRepository<Server> serverRepository) {
-        this.chefRepository = chefRepository;
-        this.serverRepository = serverRepository;
+    private final IRepository<Chef> mysqlChefRepo;
+    private final IRepository<Chef> fileChefRepo;
+    private final IRepository<Chef> memoryChefRepo;
+
+    private final IRepository<Server> mysqlServerRepo;
+    private final IRepository<Server> fileServerRepo;
+    private final IRepository<Server> memoryServerRepo;
+
+    public StaffService(StorageModeService storageModeService,
+                        @Qualifier("mysqlChefRepo") IRepository<Chef> mysqlChefRepo,
+                        @Qualifier("fileChefRepo") IRepository<Chef> fileChefRepo,
+                        @Qualifier("memoryChefRepo") IRepository<Chef> memoryChefRepo,
+                        @Qualifier("mysqlServerRepo") IRepository<Server> mysqlServerRepo,
+                        @Qualifier("fileServerRepo") IRepository<Server> fileServerRepo,
+                        @Qualifier("memoryServerRepo") IRepository<Server> memoryServerRepo) {
+        this.storageModeService = storageModeService;
+        this.mysqlChefRepo = mysqlChefRepo;
+        this.fileChefRepo = fileChefRepo;
+        this.memoryChefRepo = memoryChefRepo;
+        this.mysqlServerRepo = mysqlServerRepo;
+        this.fileServerRepo = fileServerRepo;
+        this.memoryServerRepo = memoryServerRepo;
+    }
+
+    private IRepository<Chef> currentChefRepo() {
+        return switch (storageModeService.getCurrentMode()) {
+            case "memory" -> memoryChefRepo;
+            case "file" -> fileChefRepo;
+            default -> mysqlChefRepo;
+        };
+    }
+    
+    private IRepository<Server> currentServerRepo() {
+        return switch (storageModeService.getCurrentMode()) {
+            case "memory" -> memoryServerRepo;
+            case "file" -> fileServerRepo;
+            default -> mysqlServerRepo;
+        };
     }
 
     public List<Staff> getAllStaff() {
         List<Staff> allStaff = new ArrayList<>();
-        allStaff.addAll(chefRepository.findAll());
-        allStaff.addAll(serverRepository.findAll());
+        allStaff.addAll(currentChefRepo().findAll());
+        allStaff.addAll(currentServerRepo().findAll());
         return allStaff;
     }
 
     public Staff findById(String id) {
-        Staff chef = chefRepository.findById(id);
+        Staff chef = currentChefRepo().findById(id);
         if (chef != null) {
             return chef;
         }
-        return serverRepository.findById(id);
+        return currentServerRepo().findById(id);
     }
 
     public Staff save(Staff staff) {
         if (staff instanceof Chef) {
-            return chefRepository.save((Chef) staff);
+            return currentChefRepo().save((Chef) staff);
         } else if (staff instanceof Server) {
-            return serverRepository.save((Server) staff);
+            return currentServerRepo().save((Server) staff);
         }
         return null;
     }
 
     public boolean delete(Staff staff) {
         if (staff instanceof Chef) {
-            return chefRepository.delete((Chef) staff);
+            return currentChefRepo().delete((Chef) staff);
         } else if (staff instanceof Server) {
-            return serverRepository.delete((Server) staff);
+            return currentServerRepo().delete((Server) staff);
         }
         return false;
     }
@@ -72,17 +104,17 @@ public class StaffService {
         staff.setStatus(status);
 
         if (staff instanceof Chef)
-            return chefRepository.save((Chef) staff);
+            return currentChefRepo().save((Chef) staff);
         else
-            return serverRepository.save((Server) staff);
+            return currentServerRepo().save((Server) staff);
     }
 
 
     private Staff existingStaff(String id) {
-        Staff staff = chefRepository.findById(id);
+        Staff staff = currentChefRepo().findById(id);
 
         if(staff ==null){
-            staff = serverRepository.findById(id);
+            staff = currentServerRepo().findById(id);
         }
         if (staff == null) {
             throw new IllegalArgumentException("Id not valid!");
@@ -93,10 +125,10 @@ public class StaffService {
 
     public Staff update(Staff staff){
         if (staff instanceof Server)
-            serverRepository.save((Server) staff);
+            currentServerRepo().save((Server) staff);
 
         else if (staff instanceof Chef)
-            chefRepository.save((Chef) staff);
+            currentChefRepo().save((Chef) staff);
         return staff;
     }
 

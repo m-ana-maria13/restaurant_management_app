@@ -1,63 +1,61 @@
 package com.example.restaurant_management_app.service;
-
-import com.example.restaurant_management_app.model.Bill;
-import com.example.restaurant_management_app.model.Chef;
 import com.example.restaurant_management_app.model.Server;
 import com.example.restaurant_management_app.model.Staff;
-import com.example.restaurant_management_app.repository.IRepository;
-import com.example.restaurant_management_app.repository.ServerRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ServerService {
-    private final IRepository<Server> serverRepository;
+    private final StaffService staffService;
 
-    @Autowired
-     public ServerService(IRepository<Server> serverRepository) {
-        this.serverRepository = serverRepository;
+    public ServerService(StaffService staffService) {
+        this.staffService = staffService;
     }
 
 
-    public Server addNewServer(String name, String designation ){
-        Server server= new Server(name, designation);
-        return serverRepository.save(server);
+    public Server addNewServer(String name, String designation) {
+        Server server = new Server(name, designation);
+        return (Server) staffService.save(server);
 
     }
 
 
     public List<Server> getAll() {
-        return serverRepository.findAll();
+        List<Server> servers = new ArrayList<>();
+        for (Staff staff : staffService.getAllStaff()) {
+            if (staff instanceof Server) {
+                servers.add((Server) staff);
+            }
+        }
+        return servers;
     }
-
 
     public Server getById(String id) {
-        return serverRepository.findById(id);
+        Staff staff = staffService.findById(id);
+        if (staff instanceof Server) {
+            return (Server) staff;
+        }
+        return null;
     }
-
 
     public Boolean removeStaff(String id) {
         Server server = existingServer(id);
-        return serverRepository.delete(server);
+        return staffService.delete(server);
     }
 
     public Server changeDesignation(String id, String newDesignation) {
-        Server server = serverRepository.findById(id);
+        Server server = existingServer(id);
         server.setDesignation(newDesignation);
-        return serverRepository.save(server);
-
+        return (Server) staffService.save(server);
     }
-
-
 
     public Boolean isBusy(String id) {
         Server server = existingServer(id);
         return (server.getStatus()).equals(Server.Status.BUSY);
     }
 
-    public  Server changeStatus(String id, Server.Status status){
+    public Server changeStatus(String id, Server.Status status) {
         Server server = existingServer(id);
 
         if (status == null
@@ -66,35 +64,34 @@ public class ServerService {
         }
 
         server.setStatus(status);
-        return serverRepository.save(server);
+        return (Server) staffService.save(server);
     }
 
-
     private Server existingServer(String id) {
-        Server server = serverRepository.findById(id);
+        Server server = getById(id);
         if (server == null) {
             throw new IllegalArgumentException("Id not valid!");
         }
         return server;
     }
 
-    public Server deleteServer(String serverId){
-        if(serverId == null)
+    public Server deleteServer(String serverId) {
+        if (serverId == null) {
             throw new IllegalArgumentException("Id null!");
+        }
 
-        Server server = serverRepository.findById(serverId);
-        if(server== null)
+        Server server = getById(serverId);
+        if (server == null) {
             throw new IllegalArgumentException("Invalid id!");
+        }
 
-        serverRepository.delete(server);
+        staffService.delete(server);
         return server;
     }
 
-    public Server update(Server server){
-        serverRepository.save(server);
+    public Server update(Server server) {
+        staffService.save(server);
         return server;
     }
 
 }
-
-

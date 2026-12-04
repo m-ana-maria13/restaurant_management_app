@@ -1,43 +1,59 @@
 package com.example.restaurant_management_app.service;
 
-import com.example.restaurant_management_app.model.Bill;
-import com.example.restaurant_management_app.model.Customer;
 import com.example.restaurant_management_app.model.MenuItem;
+import com.example.restaurant_management_app.model.Table;
 import com.example.restaurant_management_app.repository.IRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import com.example.restaurant_management_app.repository.MenuRepository;
+
 
 import java.util.List;
 
 @Service
 public class MenuItemService {
-    private final IRepository<MenuItem> menuItemRepository;
+    private final StorageModeService storageModeService;
+    private final IRepository<MenuItem> mysqlRepo;
+    private final IRepository<MenuItem> fileRepo;
+    private final IRepository<MenuItem> memoryRepo;
 
-    @Autowired
-    public MenuItemService(IRepository<MenuItem> menuItemRepo){
-        this.menuItemRepository = menuItemRepo;
+    public MenuItemService(StorageModeService storageModeService,
+                        @Qualifier("mysqlMenuRepo") IRepository<MenuItem> mysqlRepo,
+                        @Qualifier("fileMenuRepo") IRepository<MenuItem> fileRepo,
+                        @Qualifier("memoryMenuRepo") IRepository<MenuItem> memoryRepo) {
+        this.storageModeService = storageModeService;
+        this.mysqlRepo = mysqlRepo;
+        this.fileRepo = fileRepo;
+        this.memoryRepo = memoryRepo;
     }
 
+    private IRepository<MenuItem> currentRepo() {
+        return switch (storageModeService.getCurrentMode()) {
+            case "memory" -> memoryRepo;
+            case "file" -> fileRepo;
+            default -> mysqlRepo;
+        };
+    }
+    
     public List<MenuItem> getAll(){
-        return menuItemRepository.findAll();
+        return currentRepo().findAll();
     }
 
     public MenuItem getById(String id) {
-        return menuItemRepository.findById(id);
+        return currentRepo().findById(id);
     }
 
     public MenuItem changePrice(String id, double newPrice) {
 
         validatePrice(newPrice);
-        MenuItem item = menuItemRepository.findById(id);
+        MenuItem item = currentRepo().findById(id);
         if (item == null) {
             throw new IllegalArgumentException("Item not found: " + id);
         }
 
         item.setPrice(newPrice);
 
-        return menuItemRepository.save(item);
+        return currentRepo().save(item);
     }
 
 
@@ -48,7 +64,7 @@ public class MenuItemService {
 
         MenuItem item = new MenuItem(name, price);
 
-        return menuItemRepository.save(item);
+        return currentRepo().save(item);
     }
 
     private void validateName(String name) {
@@ -67,16 +83,16 @@ public class MenuItemService {
         if(menuItmeId == null)
             throw new IllegalArgumentException("Id null!");
 
-       MenuItem menuItem = menuItemRepository.findById(menuItmeId);
+       MenuItem menuItem = currentRepo().findById(menuItmeId);
         if(menuItem == null)
             throw new IllegalArgumentException("Invalid id!");
 
-       menuItemRepository.delete(menuItem);
+       currentRepo().delete(menuItem);
         return menuItem;
     }
 
     public MenuItem update(MenuItem menuItem){
-        menuItemRepository.save(menuItem);
+        currentRepo().save(menuItem);
         return menuItem;
     }
 

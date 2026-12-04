@@ -2,20 +2,34 @@ package com.example.restaurant_management_app.service;
 
 import com.example.restaurant_management_app.model.*;
 import com.example.restaurant_management_app.repository.IRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import com.example.restaurant_management_app.repository.TableRepository;
-
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class TableService {
-    private final IRepository<Table> tableRepository;
+    private final StorageModeService storageModeService;
+    private final IRepository<Table> mysqlRepo;
+    private final IRepository<Table> fileRepo;
+    private final IRepository<Table> memoryRepo;
 
-    @Autowired
-    public TableService(IRepository<Table> tables){
-        this.tableRepository = tables;
+    public TableService(StorageModeService storageModeService,
+                       @Qualifier("mysqlTableRepo") IRepository<Table> mysqlRepo,
+                       @Qualifier("fileTableRepo") IRepository<Table> fileRepo,
+                       @Qualifier("memoryTableRepo") IRepository<Table> memoryRepo) {
+        this.storageModeService = storageModeService;
+        this.mysqlRepo = mysqlRepo;
+        this.fileRepo = fileRepo;
+        this.memoryRepo = memoryRepo;
+    }
+
+    private IRepository<Table> currentRepo() {
+        return switch (storageModeService.getCurrentMode()) {
+            case "memory" -> memoryRepo;
+            case "file" -> fileRepo;
+            default -> mysqlRepo;
+        };
     }
 
     public Table occupyTable(String tableId) {
@@ -26,29 +40,29 @@ public class TableService {
         }
 
         table.setOccupiedStatus(Table.Status.OCCUPIED);
-        return tableRepository.save(table);
+        return currentRepo().save(table);
     }
 
     public Table releaseTable(String tableId) {
         Table table = existingTable(tableId);
 
         table.setOccupiedStatus(Table.Status.FREE);
-        return tableRepository.save(table);
+        return currentRepo().save(table);
     }
 
     public Table getTableById(String id){
-        return tableRepository.findById(id);
+        return currentRepo().findById(id);
     }
 
     public List<Table> getAllTables(){
-        return tableRepository.findAll();
+        return currentRepo().findAll();
     }
 
 
 
     public List<Table> getAvailableTables() {
         List<Table> available = new ArrayList<>();
-        for (Table table : tableRepository.findAll()) {
+        for (Table table : currentRepo().findAll()) {
             if ((table.getOccupiedStatus()).equals(Table.Status.FREE)) {
                 available.add(table);
             }
@@ -57,7 +71,7 @@ public class TableService {
     }
 
     private Table existingTable(String id) {
-        Table table = tableRepository.findById(id);
+        Table table = currentRepo().findById(id);
         if (table == null) {
             throw new IllegalArgumentException("Id not valid!");
         }
@@ -68,24 +82,24 @@ public class TableService {
         if(tableId == null)
             throw new IllegalArgumentException("Id null!");
 
-       Table table = tableRepository.findById(tableId);
+       Table table = currentRepo().findById(tableId);
         if(table== null)
             throw new IllegalArgumentException("Invalid id!");
 
-        tableRepository.delete(table);
+        currentRepo().delete(table);
         return table;
     }
 
     public Table addNewTable(List<Order> orders, int nrPeople){
 
         Table table = new Table(orders, nrPeople);
-        tableRepository.save(table);
+        currentRepo().save(table);
 
         return table;
     }
 
     public Table update(Table table){
-        tableRepository.save(table);
+        currentRepo().save(table);
         return table;
     }
 }
