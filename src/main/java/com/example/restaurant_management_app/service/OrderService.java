@@ -1,185 +1,181 @@
 package com.example.restaurant_management_app.service;
-import com.example.restaurant_management_app.model.*;
-import com.example.restaurant_management_app.repository.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
+import com.example.restaurant_management_app.model.*;
+import com.example.restaurant_management_app.repository.IRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
-
 @Service
 public class OrderService {
-    private final IRepository<Order> orderRepository ;
-    private final IRepository<Customer> customerRepository ;
-    private final IRepository<Table> tableRepository ;
+    private final StorageModeService storageModeService;
+    private final IRepository<Order> mysqlRepo;
+    private final IRepository<Order> fileRepo;
+    private final IRepository<Order> memoryRepo;
+
+    private final CustomerService customerService;
     private final TableService tableService;
-    private final IRepository<MenuItem> menuItemRepository ;
-    final StaffService staffService;
+    private final MenuItemService menuItemService;
+    private final StaffService staffService;
 
-
-    @Autowired
-    public OrderService(IRepository<Order>  orderRepository, IRepository<Customer>  customerRepository,
-                        IRepository<Table>  tableRepository, TableService tableService, IRepository<MenuItem>  menuItemRepository,
-                         StaffService staffService) {
-        this.orderRepository = orderRepository;
-        this.customerRepository=customerRepository;
-        this.tableRepository= tableRepository;
-        this.tableService=tableService;
-        this.menuItemRepository=menuItemRepository;
-        this.staffService=staffService;
+    public OrderService(StorageModeService storageModeService,
+                        @Qualifier("mysqlOrderRepo") IRepository<Order> mysqlRepo,
+                        @Qualifier("fileOrderRepo") IRepository<Order> fileRepo,
+                        @Qualifier("memoryOrderRepo") IRepository<Order> memoryRepo,
+                        CustomerService customerService,
+                        TableService tableService,
+                        MenuItemService menuItemService,
+                        StaffService staffService) {
+        this.storageModeService = storageModeService;
+        this.mysqlRepo = mysqlRepo;
+        this.fileRepo = fileRepo;
+        this.memoryRepo = memoryRepo;
+        this.customerService = customerService;
+        this.tableService = tableService;
+        this.menuItemService = menuItemService;
+        this.staffService = staffService;
     }
 
+    private IRepository<Order> currentRepo() {
+        String mode = storageModeService.getCurrentMode();
+        if ("memory".equals(mode)) return memoryRepo;
+        if ("file".equals(mode)) return fileRepo;
+        if ("mysql".equals(mode)) return mysqlRepo;
+        throw new IllegalStateException("Modul de stocare nu a fost selectat încă!");
+    }
 
-
-
-    public Order createOrder(String customerId, String tableId, boolean takeAway){
-        if(customerId==null || customerRepository.findById(customerId)==null){
+    public Order createOrder(String customerId, String tableId, boolean takeAway) {
+        if (customerId == null || customerService.getCustomerById(customerId) == null) {
             throw new IllegalArgumentException("Invalid customer!");
         }
 
-        if(!takeAway){
-            if(tableId==null || tableRepository.findById(tableId)==null){
+        if (!takeAway) {
+            if (tableId == null || tableService.getTableById(tableId) == null) {
                 throw new IllegalArgumentException("Invalid table!");
             }
             tableService.occupyTable(tableId);
-        }
-        else{
-            tableId=null;
+        } else {
+            tableId = null;
         }
 
-        Order order= new Order(customerId,tableId,takeAway);
+        Order order = new Order(customerId, tableId, takeAway);
 
-        //customerRepository.assignOrder(customerId,order);
-        Customer customer= customerRepository.findById(customerId);
+        Customer customer = customerService.getCustomerById(customerId);
         customer.addOrders(order);
-        customerRepository.save(customer);
+        customerService.update(customer);
 
-        if(!takeAway) {
-            //tableRepository.assignOrder(tableId, order);
-            Table table= tableRepository.findById(tableId);
+        if (!takeAway) {
+            Table table = tableService.getTableById(tableId);
             table.addOrders(order);
-            tableRepository.save(table);
+            tableService.update(table);
         }
-        return orderRepository.save(order);
-
+        return currentRepo().save(order);
     }
 
-    public Order addOrderLine(String orderId, String menuItemId, double quantity){
-
-        if(quantity<0){
+    public Order addOrderLine(String orderId, String menuItemId, double quantity) {
+        if (quantity < 0) {
             throw new IllegalArgumentException("Invalid quantity!");
         }
 
-        Order order= orderRepository.findById(orderId);
-        if(order==null){
+        Order order = currentRepo().findById(orderId);
+        if (order == null) {
             throw new IllegalArgumentException("Invalid Order!");
         }
-        if(!Order.Status.OPEN.equals(order.getStatus())){
-                throw new IllegalStateException("Order not opened, cannot add Item!");
+        if (!Order.Status.OPEN.equals(order.getStatus())) {
+            throw new IllegalStateException("Order not opened, cannot add Item!");
         }
 
-
-        MenuItem menuItem= menuItemRepository.findById(menuItemId);
-        if(menuItem==null){
+        MenuItem menuItem = menuItemService.getById(menuItemId);
+        if (menuItem == null) {
             throw new IllegalArgumentException("Invalid Menu Item!");
         }
 
-
-        if (order.getOrderLines()==null){
-            order. setOrderLines(new ArrayList<>());
+        if (order.getOrderLines() == null) {
+            order.setOrderLines(new ArrayList<>());
         }
 
-        boolean itemExists=false; //produsul exista deja, schimb doar cantitatea
-        for(OrderLine line : order.getOrderLines()){
-            if (menuItemId.equals(line.getMenuItemId())){
+        boolean itemExists = false;
+        for (OrderLine line : order.getOrderLines()) {
+            if (menuItemId.equals(line.getMenuItemId())) {
                 line.setQuantity(quantity);
-                itemExists=true;
+                itemExists = true;
                 break;
             }
         }
 
-        if(!itemExists){//prima data cand adaug produsul
-            OrderLine orderLine= new OrderLine(menuItemId,quantity, orderId);
-            order.getOrderLines().add(orderLine); //imi adaug in arrayul de orderlines produsul nou
+        if (!itemExists) {
+            OrderLine orderLine = new OrderLine(menuItemId, quantity, orderId);
+            order.getOrderLines().add(orderLine);
         }
 
-        return orderRepository.save(order);
-
+        return currentRepo().save(order);
     }
 
-    public Order assignStaff(String orderId, String staffId){
-        Order order= orderRepository.findById(orderId);
-        if(order==null){
+    public Order assignStaff(String orderId, String staffId) {
+        Order order = currentRepo().findById(orderId);
+        if (order == null) {
             throw new IllegalArgumentException("Invalid Order!");
         }
 
         Staff staff = staffService.findById(staffId);
-        if(staff==null){
-            throw new IllegalArgumentException("Invalid staff memeber!");
+        if (staff == null) {
+            throw new IllegalArgumentException("Invalid staff member!");
         }
 
-        if(order.getAssignments()==null){
+        if (order.getAssignments() == null) {
             order.setAssignments(new ArrayList<>());
         }
 
-        OrderAssignment orderAssignment= new OrderAssignment(orderId,staffId);
+        OrderAssignment orderAssignment = new OrderAssignment(orderId, staffId);
         order.getAssignments().add(orderAssignment);
 
-        staffService.changeStatus(staffId,Staff.Status.BUSY);
+        staffService.changeStatus(staffId, Staff.Status.BUSY);
 
-        return orderRepository.save(order);
+        return currentRepo().save(order);
     }
 
-
-    public Order closeOrder(String orderId){
-        Order order= orderRepository.findById(orderId);
-        if(order==null){
+    public Order closeOrder(String orderId) {
+        Order order = currentRepo().findById(orderId);
+        if (order == null) {
             throw new IllegalArgumentException("Invalid Order!");
         }
 
-        if(order.getStatus()== Order.Status.CLOSED){
+        if (order.getStatus() == Order.Status.CLOSED) {
             throw new IllegalStateException("Order is already closed!");
         }
         order.setStatus(Order.Status.CLOSED);
 
-        if(!order.getTakeAway() &&  order.getTableId() != null){
-           tableService.releaseTable(order.getTableId());
+        if (!order.getTakeAway() && order.getTableId() != null) {
+            tableService.releaseTable(order.getTableId());
         }
 
-        return orderRepository.save(order);
+        return currentRepo().save(order);
     }
 
-
-
-    public Order getOrderById(String orderId){
-        return orderRepository.findById(orderId);
+    public Order getOrderById(String orderId) {
+        return currentRepo().findById(orderId);
     }
 
-
-    public List<Order> getAllOrders(){
-        return orderRepository.findAll();
+    public List<Order> getAllOrders() {
+        return currentRepo().findAll();
     }
 
-
-
-    public Order deleteOrder(String orderId){
-        if(orderId == null)
+    public Order deleteOrder(String orderId) {
+        if (orderId == null)
             throw new IllegalArgumentException("Id null!");
 
-        Order order = orderRepository.findById(orderId);
-        if(order == null)
+        Order order = currentRepo().findById(orderId);
+        if (order == null)
             throw new IllegalArgumentException("Invalid id!");
 
-        orderRepository.delete(order);
-
+        currentRepo().delete(order);
         return order;
     }
 
-    public Order update(Order order){
-        orderRepository.save(order);
+    public Order update(Order order) {
+        currentRepo().save(order);
         return order;
     }
-
 }
