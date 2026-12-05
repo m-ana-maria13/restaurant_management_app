@@ -5,7 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
-
+// paznic, ai ales modul la inceput? daca nu te blochez si te oblig sa o faci
 @Component
 public class StorageModeInterceptor implements HandlerInterceptor {
 
