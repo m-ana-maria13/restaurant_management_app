@@ -4,6 +4,7 @@ import com.example.restaurant_management_app.exception.BusinessValidationExcepti
 import com.example.restaurant_management_app.model.*;
 import com.example.restaurant_management_app.repository.IRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -26,11 +27,11 @@ public class OrderService {
                         @Qualifier("mysqlOrderRepo") IRepository<Order> mysqlRepo,
                         @Qualifier("fileOrderRepo") IRepository<Order> fileRepo,
                         @Qualifier("memoryOrderRepo") IRepository<Order> memoryRepo,
-                        CustomerService customerService,
-                        TableService tableService,
-                        MenuItemService menuItemService,
-                        StaffService staffService,
-                        BillService billService) {
+                        @Lazy CustomerService customerService,
+                        @Lazy TableService tableService,
+                        @Lazy MenuItemService menuItemService,
+                        @Lazy StaffService staffService,
+                        @Lazy BillService billService) {
         this.storageModeService = storageModeService;
         this.mysqlRepo = mysqlRepo;
         this.fileRepo = fileRepo;
