@@ -35,7 +35,7 @@ public class BillController {
         Map<String, String> billStatuses = new HashMap<>();
         for (Bill bill : bills) {
             Order order = orderService.getOrderById(bill.getOrderId());
-            billStatuses.put(bill.getId(), order != null ? order.getStatus().name() : "UNKNOWN");
+            billStatuses.put(bill.getId(), order != null ? order.getStatus().name() : "CLOSED");
         }
         model.addAttribute("bills", bills);
         model.addAttribute("billStatuses", billStatuses);

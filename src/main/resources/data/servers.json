@@ -1,60 +1,51 @@
-[
-  {"id":"11",
-    "name":"Emma Johnson",
-    "status":"BUSY",
-    "designation":"Senior Server"},
-
-
-  {"id":"12",
-    "name":"Olivia White",
-    "status":"FREE",
-    "designation":"Junior Server"},
-
-
-  {"id":"13",
-    "name":"Sophia Harris",
-    "status":"BUSY",
-    "designation":"Head Waiter"},
-
-
-  {"id":"14",
-    "name":"Isabella Moore",
-    "status":"FREE",
-    "designation":"Waiter"},
-
-
-  {"id":"15",
-    "name":"Mia Anderson",
-    "status":"BUSY",
-    "designation":"Senior Waiter"},
-
-
-  {"id":"16",
-    "name":"Charlotte Thomas",
-    "status":"FREE",
-    "designation":"Waiter"},
-
-
-  {"id":"17",
-    "name":"Amelia Jackson",
-    "status":"BUSY",
-    "designation":"Junior Server"},
-
-
-  {"id":"18",
-    "name":"Evelyn Martin",
-    "status":"FREE",
-    "designation":"Head Waiter"},
-
-
-  {"id":"19",
-    "name":"Harper Thompson",
-    "status":"BUSY",
-    "designation":"Waiter"},
-
-
-  {"id":"20",
-    "name":"Emily Garcia",
-    "status":"FREE",
-    "designation":"Senior Server"}
-]
+[ {
+  "name" : "Olivia White",
+  "designation" : "Junior Server",
+  "id" : "12",
+  "status" : "FREE"
+}, {
+  "name" : "Sophia Harris",
+  "designation" : "Head Waiter",
+  "id" : "13",
+  "status" : "BUSY"
+}, {
+  "name" : "Isabella Moore",
+  "designation" : "Waiter",
+  "id" : "14",
+  "status" : "FREE"
+}, {
+  "name" : "Mia Anderson",
+  "designation" : "Senior Waiter",
+  "id" : "15",
+  "status" : "BUSY"
+}, {
+  "name" : "Charlotte Thomas",
+  "designation" : "Waiter",
+  "id" : "16",
+  "status" : "FREE"
+}, {
+  "name" : "Amelia Jackson",
+  "designation" : "Junior Server",
+  "id" : "17",
+  "status" : "BUSY"
+}, {
+  "name" : "Evelyn Martin",
+  "designation" : "Head Waiter",
+  "id" : "18",
+  "status" : "FREE"
+}, {
+  "name" : "Harper Thompson",
+  "designation" : "Waiter",
+  "id" : "19",
+  "status" : "BUSY"
+}, {
+  "name" : "Emily Garcia",
+  "designation" : "Senior Server",
+  "id" : "20",
+  "status" : "FREE"
+}, {
+  "name" : "Emma John",
+  "designation" : "Senior Server",
+  "id" : "11",
+  "status" : "BUSY"
+} ]

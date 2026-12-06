@@ -62,6 +62,16 @@ public class OrderController {
         try {
             boolean isTakeAway = order.getTakeAway() != null && order.getTakeAway();
 
+            if (order.getOrderLines() != null) {
+                for (OrderLine line : order.getOrderLines()) {
+                    if (line.getMenuItemId() != null && !line.getMenuItemId().isBlank()) {
+                        if (line.getQuantity() <= 0) {
+                            throw new BusinessValidationException("Quantity must be greater than 0!");
+                        }
+                    }
+                }
+            }
+
             if (order.getAssignments() != null) {
                 List<String> selectedStaff = new ArrayList<>();
                 for (OrderAssignment assignment : order.getAssignments()) {

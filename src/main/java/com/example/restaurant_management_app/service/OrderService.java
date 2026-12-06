@@ -103,6 +103,9 @@ public class OrderService {
         if (!Order.Status.OPEN.equals(order.getStatus())) {
             throw new BusinessValidationException("Order is closed, cannot add items!");
         }
+        if (quantity <= 0) {
+            throw new BusinessValidationException("Quantity must be greater than 0!");
+        }
 
         MenuItem menuItem = menuItemService.getById(menuItemId);
         if (menuItem == null) {
@@ -153,8 +156,8 @@ public class OrderService {
         }
 
         for (OrderAssignment existing : order.getAssignments()) {
-            if (staffId.equals(existing.getStaffId())) {
-                throw new BusinessValidationException("staffId", "This staff member is already assigned to this order!");
+            if (staffId.equals(existing.getStaffId()) && order.getStatus() == Order.Status.OPEN) {
+                throw new BusinessValidationException("staffId", "This staff member is already assigned to an open order!");
             }
         }
 
@@ -214,12 +217,6 @@ public class OrderService {
             throw new BusinessValidationException("Cannot delete an open order! Close it first.");
         }
 
-        for (Bill bill : billService.getAllBills()) {
-            if (orderId.equals(bill.getOrderId())) {
-                throw new BusinessValidationException("Cannot delete order because it has an associated bill!");
-            }
-        }
-
         currentRepo().delete(order);
         return order;
     }
@@ -232,6 +229,17 @@ public class OrderService {
 
         if (customerService.getCustomerById(order.getCustomerId()) == null) {
             throw new BusinessValidationException("customerId", "Customer not found!");
+        }
+
+        if (order.getOrderLines() != null) {
+            for (OrderLine line : order.getOrderLines()) {
+                if (line.getQuantity() <= 0) {
+                    throw new BusinessValidationException("Quantity must be greater than 0!");
+                }
+                if (menuItemService.getById(line.getMenuItemId()) == null) {
+                    throw new BusinessValidationException("Menu item not found!");
+                }
+            }
         }
 
         if (order.getTakeAway() == null) {
