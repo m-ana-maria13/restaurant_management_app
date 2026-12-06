@@ -29,7 +29,7 @@ public class Order {
         @JsonIgnore
         private Customer customer;
 
-        @NotBlank(message = "Must enter the id of the table!")
+
         private String tableId;
         @ManyToOne
         @JoinColumn(name = "tableId", insertable = false, updatable = false)
