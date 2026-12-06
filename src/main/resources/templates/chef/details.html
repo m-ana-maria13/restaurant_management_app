@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -15,6 +14,8 @@
 <p>Name: <span th:text="${chef.name}"></span></p>
 
 <p>Specialization: <span th:text="${chef.specialization}"></span></p>
+
+<p>Status: <span th:text="${chef.status}"></span></p>
 
 <a th:href="@{/chef}">Back to list</a>
 

@@ -24,6 +24,7 @@
         <th>ID</th>
         <th>Name</th>
         <th>Specialization</th>
+        <th>Status</th>
         <th>Action</th>
     </tr>
     </thead>
@@ -33,6 +34,7 @@
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
         <td th:text="${item.specialization}"></td>
+        <td th:text="${item.status}"></td>
 
         <td style="display: flex; flex-direction: column; gap: 6px;">
             <form th:action="@{/chef/details/{id}(id=${item.id})}" method="get" style="margin: 0;">
