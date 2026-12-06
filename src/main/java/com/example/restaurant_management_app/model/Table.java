@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Positive;
 
 
 @Entity
@@ -28,6 +29,7 @@ public class Table {
     @Enumerated(EnumType.STRING)
     private Status occupiedStatus;
 
+    @Positive(message = "Must enter a valid number of places!")
     private int numberPeople;
 
     public Table( List<Order> orders, int numberPeople) {
@@ -42,6 +44,7 @@ public class Table {
 
     public Table(){
         this.orders=new ArrayList<>();
+        this.occupiedStatus = Status.FREE;
     }
 
 

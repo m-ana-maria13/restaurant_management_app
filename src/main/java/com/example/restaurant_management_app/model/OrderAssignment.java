@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "orderAssignment")
@@ -21,6 +22,7 @@ public class OrderAssignment {
     @JsonIgnore
     private Order order;
 
+    @NotBlank(message = "Must select a staff member!")
     private String staffId;
    // nu mai am fk, deoarece nu am tabelul staff. Verificarea daca staffId este valid se face de codul java, in service , nu de mysql
 

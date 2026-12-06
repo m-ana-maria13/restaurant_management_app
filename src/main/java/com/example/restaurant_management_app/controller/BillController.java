@@ -2,10 +2,13 @@ package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.model.Bill;
 import com.example.restaurant_management_app.service.BillService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -34,15 +37,29 @@ public class BillController {
     }
 
     @PostMapping
-    public String saveBill( Bill bill){
-        billService.generateBill(bill.getOrderId());
+    public String saveBill(@Valid @ModelAttribute("bill") Bill bill,
+                           BindingResult bindingResult,
+                           Model model) {
+        if (bindingResult.hasErrors()) {
+            return "bill/form";
+        }
+        try {
+            billService.generateBill(bill.getOrderId());
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "bill/form";
+        }
         return "redirect:/bill";
     }
 
-
     @PostMapping("/{id}/delete")
-    public String deleteBill(@PathVariable("id") String id){
+    public String deleteBill(@PathVariable("id") String id,
+                             RedirectAttributes redirectAttributes) {
+        try {
             billService.deleteBill(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("businessError", e.getMessage());
+        }
         return "redirect:/bill";
     }
 
@@ -65,15 +82,29 @@ public class BillController {
     }
 
     @PostMapping("/edit")
-    public String updateBill(@ModelAttribute Bill bill) {
-        billService.update(bill);
-
+    public String updateBill(@Valid @ModelAttribute("bill") Bill bill,
+                             BindingResult bindingResult,
+                             Model model) {
+        if (bindingResult.hasErrors()) {
+            return "bill/form";
+        }
+        try {
+            billService.update(bill);
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "bill/form";
+        }
         return "redirect:/bill";
     }
 
     @PostMapping("/{id}/pay")
-    public String payBill(@PathVariable("id") String orderId){
-        billService.payBill(orderId);
+    public String payBill(@PathVariable("id") String orderId,
+                          RedirectAttributes redirectAttributes) {
+        try {
+            billService.payBill(orderId);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("businessError", e.getMessage());
+        }
         return "redirect:/bill";
     }
 

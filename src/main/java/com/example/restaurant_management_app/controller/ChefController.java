@@ -1,13 +1,14 @@
 package com.example.restaurant_management_app.controller;
 
-
 import com.example.restaurant_management_app.model.Chef;
 import com.example.restaurant_management_app.service.ChefService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/chef")
@@ -20,58 +21,79 @@ public class ChefController {
         this.chefService = chefService;
     }
 
-
     @GetMapping
-    public String getAllServer(Model model){
-        model.addAttribute("chefs",chefService.getAll()) ;
+    public String getAllChefs(Model model) {
+        model.addAttribute("chefs", chefService.getAll());
         return "chef/index";
     }
 
     @GetMapping("/new")
-    public String showForm(Model model){
+    public String showForm(Model model) {
         model.addAttribute("chef", new Chef());
         return "chef/form";
     }
 
     @PostMapping
-    public String saveChef(Chef chef){
-        chefService.saveChef(chef.getName(), chef.getSpecialization());
+    public String saveChef(@Valid @ModelAttribute("chef") Chef chef,
+                           BindingResult bindingResult,
+                           Model model) {
+        if (bindingResult.hasErrors()) {
+            return "chef/form";
+        }
+        try {
+            chefService.saveChef(chef.getName(), chef.getSpecialization());
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "chef/form";
+        }
         return "redirect:/chef";
     }
 
     @PostMapping("/{id}/delete")
-    public String deleteChef(@PathVariable("id") String id){
-        chefService.deleteChef(id);
+    public String deleteChef(@PathVariable("id") String id,
+                             RedirectAttributes redirectAttributes) {
+        try {
+            chefService.deleteChef(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("businessError", e.getMessage());
+        }
         return "redirect:/chef";
     }
 
-
     @GetMapping("/details/{id}")
     public String showDetails(@PathVariable String id, Model model) {
-        Chef chef= chefService.getById(id);
-
+        Chef chef = chefService.getById(id);
         model.addAttribute("chef", chef);
-
         return "chef/details";
     }
 
     @GetMapping("/edit/{id}")
     public String showEditForm(@PathVariable String id, Model model) {
-        Chef chef= chefService.getById(id);
-
+        Chef chef = chefService.getById(id);
         model.addAttribute("chef", chef);
-
         return "chef/form";
     }
 
-
     @PostMapping("/edit")
-    public String updateBill(@ModelAttribute  Chef chef) {
-        chefService.update(chef);
-
+    public String updateChef(@Valid @ModelAttribute("chef") Chef chef,
+                             BindingResult bindingResult,
+                             Model model) {
+        if (bindingResult.hasErrors()) {
+            return "chef/form";
+        }
+        try {
+            Chef existingChef = chefService.getById(chef.getId());
+            if (existingChef != null) {
+                existingChef.setName(chef.getName());
+                existingChef.setSpecialization(chef.getSpecialization());
+                chefService.update(existingChef);
+            } else {
+                chefService.update(chef);
+            }
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "chef/form";
+        }
         return "redirect:/chef";
     }
-
-
-
 }

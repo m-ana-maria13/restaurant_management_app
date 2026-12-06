@@ -1,12 +1,15 @@
 package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.model.Bill;
+import com.example.restaurant_management_app.model.MenuItem;
 import com.example.restaurant_management_app.model.Order;
 import com.example.restaurant_management_app.model.Table;
 import com.example.restaurant_management_app.service.TableService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -38,15 +41,30 @@ public class TableController {
 
 
     @PostMapping
-    public String createTable(Table table){
-        tableService.addNewTable(new ArrayList<>(), table.getNumberPeople());
+    public String createTable(@Valid @ModelAttribute("table") Table table,
+                              BindingResult bindingResult,
+                              Model model) {
+        if (bindingResult.hasErrors()) {
+            return "table/form";
+        }
+        try {
+            tableService.addNewTable(new ArrayList<>(), table.getNumberPeople());
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "table/form";
+        }
         return "redirect:/table";
     }
 
 
     @PostMapping("/{id}/delete")
-    public String deleteTable(@PathVariable("id") String id){
-        tableService.deleteTable(id);
+    public String deleteTable(@PathVariable("id") String id,
+                              org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        try {
+            tableService.deleteTable(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("businessError", e.getMessage());
+        }
         return "redirect:/table";
     }
 
@@ -69,9 +87,24 @@ public class TableController {
     }
 
     @PostMapping("/edit")
-    public String updateBill(@ModelAttribute Table table) {
-        tableService.update(table);
-
+    public String updateTable(@Valid @ModelAttribute("table") Table table,
+                              BindingResult bindingResult,
+                              Model model) {
+        if (bindingResult.hasErrors()) {
+            return "table/form";
+        }
+        try {
+            Table existingTable = tableService.getTableById(table.getId());
+            if (existingTable != null) {
+                existingTable.setNumberPeople(table.getNumberPeople());
+                tableService.update(existingTable);
+            } else {
+                tableService.update(table);
+            }
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "table/form";
+        }
         return "redirect:/table";
     }
 

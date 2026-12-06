@@ -4,10 +4,13 @@ import com.example.restaurant_management_app.model.Bill;
 import com.example.restaurant_management_app.model.Chef;
 import com.example.restaurant_management_app.model.Customer;
 import com.example.restaurant_management_app.service.CustomerService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,16 +41,30 @@ public class CustomerController {
     }
 
     @PostMapping
-    public String saveCustomer(Customer customer){
-        Customer newCustomer = new Customer(customer.getName(), new ArrayList<>(), customer.getDiscount());
-        customerService.registerCustomer(newCustomer);
+    public String saveCustomer(@Valid @ModelAttribute("customer") Customer customer,
+                               BindingResult bindingResult,
+                               Model model) {
+        if (bindingResult.hasErrors()) {
+            return "customer/form";
+        }
+        try {
+            Customer newCustomer = new Customer(customer.getName(), new ArrayList<>(), customer.getDiscount());
+            customerService.registerCustomer(newCustomer);
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "customer/form";
+        }
         return "redirect:/customer";
     }
 
-
     @PostMapping("/{id}/delete")
-    public String deleteCustomer(@PathVariable("id") String id){
-        customerService.deleteCustomer(id);
+    public String deleteCustomer(@PathVariable("id") String id,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            customerService.deleteCustomer(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("businessError", e.getMessage());
+        }
         return "redirect:/customer";
     }
 
@@ -73,10 +90,26 @@ public class CustomerController {
 
 
     @PostMapping("/edit")
-    public String updateBill(@ModelAttribute  Customer customer) {
-        customerService.update(customer);
-
+    public String updateCustomer(@Valid @ModelAttribute("customer") Customer customer,
+                                 BindingResult bindingResult,
+                                 Model model) {
+        if (bindingResult.hasErrors()) {
+            return "customer/form";
+        }
+        try {
+            Customer existingCustomer = customerService.getCustomerById(customer.getId());
+            if (existingCustomer != null) {
+                existingCustomer.setName(customer.getName());
+                existingCustomer.setDiscount(customer.getDiscount());
+                customerService.update(existingCustomer);
+            } else {
+                customerService.update(customer);
+            }
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "customer/form";
+        }
         return "redirect:/customer";
     }
-
 }
+

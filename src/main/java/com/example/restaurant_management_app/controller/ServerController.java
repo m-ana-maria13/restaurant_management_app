@@ -1,12 +1,14 @@
 package com.example.restaurant_management_app.controller;
 
-
 import com.example.restaurant_management_app.model.Server;
 import com.example.restaurant_management_app.service.ServerService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/server")
@@ -18,57 +20,79 @@ public class ServerController {
         this.serverService = serverService;
     }
 
-
     @GetMapping
-    public String getAllServer(Model model){
-        model.addAttribute("servers",serverService.getAll()) ;
+    public String getAllServer(Model model) {
+        model.addAttribute("servers", serverService.getAll());
         return "server/index";
     }
 
     @GetMapping("/new")
-    public String showForm(Model model){
-        model.addAttribute("server",new Server()) ;
+    public String showForm(Model model) {
+        model.addAttribute("server", new Server());
         return "server/form";
     }
 
     @PostMapping
-    public String saveServer(Server server){
-        serverService.addNewServer(server.getName(),server.getDesignation());
+    public String saveServer(@Valid @ModelAttribute("server") Server server,
+                             BindingResult bindingResult,
+                             Model model) {
+        if (bindingResult.hasErrors()) {
+            return "server/form";
+        }
+        try {
+            serverService.addNewServer(server.getName(), server.getDesignation());
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "server/form";
+        }
         return "redirect:/server";
     }
-
 
     @PostMapping("/{id}/delete")
-    public String deleteServer(@PathVariable("id") String id){
-        serverService.deleteServer(id);
+    public String deleteServer(@PathVariable("id") String id,
+                               RedirectAttributes redirectAttributes) {
+        try {
+            serverService.deleteServer(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("businessError", e.getMessage());
+        }
         return "redirect:/server";
     }
-
 
     @GetMapping("/details/{id}")
     public String showDetails(@PathVariable String id, Model model) {
-        Server server= serverService.getById(id);
-
+        Server server = serverService.getById(id);
         model.addAttribute("server", server);
-
         return "server/details";
     }
 
     @GetMapping("/edit/{id}")
     public String showEditForm(@PathVariable String id, Model model) {
-        Server server= serverService.getById(id);
+        Server server = serverService.getById(id);
         model.addAttribute("server", server);
-
         return "server/form";
     }
 
-
     @PostMapping("/edit")
-    public String updateBill(@ModelAttribute  Server server) {
-        serverService.update(server);
-
+    public String updateServer(@Valid @ModelAttribute("server") Server server,
+                               BindingResult bindingResult,
+                               Model model) {
+        if (bindingResult.hasErrors()) {
+            return "server/form";
+        }
+        try {
+            Server existingServer = serverService.getById(server.getId());
+            if (existingServer != null) {
+                existingServer.setName(server.getName());
+                existingServer.setDesignation(server.getDesignation());
+                serverService.update(existingServer);
+            } else {
+                serverService.update(server);
+            }
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "server/form";
+        }
         return "redirect:/server";
     }
-
-
 }

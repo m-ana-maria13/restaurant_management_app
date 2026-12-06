@@ -7,6 +7,7 @@ import java.util.Random;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "customers")
@@ -15,11 +16,18 @@ public class Customer {
    // private static int counter=1;
     @Id
     private String id;
+
+    @NotBlank(message = "Name of customer is mandatory!")
+    @Size(min = 2, max = 50, message = "Name must contain between 2 and 50 characters!")
+    @Pattern(regexp = "^[a-zA-ZăâîșțĂÂÎȘȚäöüßÄÖÜ\\s-]+$", message = "Name cannot contain numbers or special characters!")
     private String name;
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.EAGER)
     @JsonIgnore //pt fileRepo, evita scrierea in bucla infinita; Hibernate ignora aceasta adnotare
     private List<Order> orders;
+
+    @PositiveOrZero(message = "Discount cannot be negative!")
+    @Max(value=70, message = "Discount can be maximum 70%!")
     private double discount;
 
 

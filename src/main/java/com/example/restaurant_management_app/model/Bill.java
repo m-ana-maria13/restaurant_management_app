@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "bills")
@@ -14,7 +15,9 @@ public class Bill {
     @Id
     private String id;
 
+    @NotBlank(message = "Must enter the id of the order!")
     private String orderId;
+
     @OneToOne
     @JoinColumn(name = "orderId", insertable = false, updatable = false)
     @JsonIgnore

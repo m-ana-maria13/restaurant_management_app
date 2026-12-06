@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -6,31 +5,50 @@
     <title>Customer Form</title>
 </head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
 
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 <h1 th:text="${customer.id == null ? 'Register New Customer' : 'Edit Customer'}"></h1>
+
+<!-- Mesaj pentru erori de business din CustomerService -->
+<div th:if="${businessError}"
+     style="color: #842029; background: #f8d7da; padding: 10px; border-radius: 4px; margin-bottom: 12px;">
+    <span th:text="${businessError}"></span>
+</div>
 
 <form th:action="${customer.id == null ? '/customer' : '/customer/edit'}"
       th:object="${customer}" method="post">
 
+    <!-- Mesaj general dacă există erori de validare pe câmpuri -->
+    <div th:if="${#fields.hasErrors('*')}" style="color: red; margin-bottom: 10px;">
+        Please fix the errors below:
+    </div>
+
     <input type="hidden" th:field="*{id}">
 
     <div>
-        <label for="name">Name:</label><br>
-        <input type="text" id="name" th:field="*{name}" required>
+        <label for="name">Customer Name:</label><br>
+        <input type="text" id="name" th:field="*{name}">
+        <span th:if="${#fields.hasErrors('name')}"
+              th:errors="*{name}"
+              style="color: red; display: block; font-size: 0.9em;">
+        </span>
     </div>
 
     <br>
 
     <div>
-        <label for="discount">Discount:</label><br>
-        <input type="number" id="discount" th:field="*{discount}" step="0.01" required>
+        <label for="discount">Discount (%):</label><br>
+        <input type="number" step="0.01" id="discount" th:field="*{discount}">
+        <span th:if="${#fields.hasErrors('discount')}"
+              th:errors="*{discount}"
+              style="color: red; display: block; font-size: 0.9em;">
+        </span>
     </div>
 
     <br>
 
     <button type="submit"
-            th:text="${customer.id == null ? 'Register' : 'Update'}">
+            th:text="${customer.id == null ? 'Save' : 'Update'}">
     </button>
 
     <a th:href="@{/customer}">Cancel</a>

@@ -7,6 +7,8 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "orders")
@@ -19,12 +21,15 @@ public class Order {
         @Id
         private String id;
 
+        @NotBlank(message = "Must enter the id of the customer!")
         private String customerId;
+
         @ManyToOne
         @JoinColumn(name = "customerId", insertable = false, updatable = false)
         @JsonIgnore
         private Customer customer;
 
+        @NotBlank(message = "Must enter the id of the table!")
         private String tableId;
         @ManyToOne
         @JoinColumn(name = "tableId", insertable = false, updatable = false)
@@ -36,10 +41,11 @@ public class Order {
         @Enumerated(EnumType.STRING)
         private Status status; //open/closed
 
-        @OneToMany(mappedBy = "order", fetch = FetchType.EAGER,  cascade = CascadeType.ALL)
+        @OneToMany(mappedBy = "order", fetch = FetchType.EAGER,  cascade = CascadeType.ALL, orphanRemoval = true)
+        @Valid
         private List<OrderLine> orderLines;
 
-        @OneToMany(mappedBy = "order", fetch = FetchType.EAGER,  cascade = CascadeType.ALL)
+        @OneToMany(mappedBy = "order", fetch = FetchType.EAGER,  cascade = CascadeType.ALL, orphanRemoval = true)
         private List<OrderAssignment> assignments;
 
         private Boolean takeAway; // daca e takeaway, atunci nu se mai ocupa masa, ! nu se face delivery, vine clientul
@@ -60,6 +66,7 @@ public class Order {
         public Order(){
             this.orderLines = new ArrayList<>();
             this.assignments = new ArrayList<>();
+            this.status = Status.OPEN;
         }
 
         public String getId() {

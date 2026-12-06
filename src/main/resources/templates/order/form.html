@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -6,43 +5,239 @@
     <title>Order Form</title>
 </head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
 
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 <h1 th:text="${order.id == null ? 'Create New Order' : 'Edit Order'}"></h1>
+
+<!-- Mesaj pentru erori de business din OrderService (ex: Table already occupied!) -->
+<div th:if="${businessError}"
+     style="color: #842029; background: #f8d7da; padding: 10px; border-radius: 4px; margin-bottom: 12px;">
+    <span th:text="${businessError}"></span>
+</div>
 
 <form th:action="${order.id == null ? '/order' : '/order/edit'}"
       th:object="${order}" method="post">
+
+    <div th:if="${#fields.hasErrors('*')}" style="color: red; margin-bottom: 10px;">
+        Please fix the errors below:
+    </div>
 
     <input type="hidden" th:field="*{id}">
 
     <div>
         <label for="customerId">Customer ID:</label><br>
-        <input type="text" id="customerId" th:field="*{customerId}" required>
+        <input type="text" id="customerId" th:field="*{customerId}">
+        <span th:if="${#fields.hasErrors('customerId')}"
+              th:errors="*{customerId}"
+              style="color: red; display: block; font-size: 0.9em;">
+        </span>
     </div>
 
     <br>
 
     <div>
         <label for="tableId">Table ID:</label><br>
-        <input type="text" id="tableId" th:field="*{tableId}" required>
+        <input type="text" id="tableId" th:field="*{tableId}">
+        <span th:if="${#fields.hasErrors('tableId')}"
+              th:errors="*{tableId}"
+              style="color: red; display: block; font-size: 0.9em;">
+        </span>
     </div>
 
     <br>
 
+    <div th:if="${order.id != null}">
+        <label for="status">Status:</label><br>
+        <select id="status" th:field="*{status}">
+            <option th:each="st : ${T(com.example.restaurant_management_app.model.Order.Status).values()}"
+                    th:value="${st}"
+                    th:text="${st}">
+            </option>
+        </select>
+        <br><br>
+    </div>
+
     <div>
-        <label for="takeAway">Take Away:</label><br>
+        <label for="takeAway">Take Away:</label>
         <input type="checkbox" id="takeAway" th:field="*{takeAway}">
     </div>
 
+    <hr>
+
+    <!-- SECȚIUNEA 1: PRODUSELE COMANDATE (OrderLines) -->
+    <h3>Order Items (Menu Items &amp; Quantities)</h3>
+
+    <table border="1" cellpadding="6" cellspacing="0" id="orderLinesTable">
+        <thead>
+        <tr>
+            <th>Menu Item</th>
+            <th>Quantity</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="orderLinesBody">
+        <tr th:each="line, stat : *{orderLines}">
+            <td>
+                <input type="hidden" th:field="*{orderLines[__${stat.index}__].id}">
+                <select th:field="*{orderLines[__${stat.index}__].menuItemId}">
+                    <option value="">-- Choose item --</option>
+                    <option th:each="item : ${menuItems}"
+                            th:value="${item.id}"
+                            th:text="${item.name + ' (' + item.price + ' RON)'}">
+                    </option>
+                </select>
+                <span th:if="${#fields.hasErrors('orderLines[' + stat.index + '].menuItemId')}"
+                      th:errors="*{orderLines[__${stat.index}__].menuItemId}"
+                      style="color: red; display: block; font-size: 0.85em;">
+                    </span>
+            </td>
+            <td>
+                <input type="number" step="1" th:field="*{orderLines[__${stat.index}__].quantity}">
+                <span th:if="${#fields.hasErrors('orderLines[' + stat.index + '].quantity')}"
+                      th:errors="*{orderLines[__${stat.index}__].quantity}"
+                      style="color: red; display: block; font-size: 0.85em;">
+                    </span>
+            </td>
+            <td>
+                <button type="button" onclick="removeItemRow(this)">Remove</button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
     <br>
+    <button type="button" onclick="addItemRow()">+ Add Another Item</button>
+
+    <hr>
+
+    <!-- SECȚIUNEA 2: STAFF ASIGNAT (OrderAssignments) -->
+    <h3>Assigned Staff (Chefs &amp; Servers)</h3>
+
+    <table border="1" cellpadding="6" cellspacing="0" id="assignmentsTable">
+        <thead>
+        <tr>
+            <th>Staff Member</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="assignmentsBody">
+        <tr th:each="assign, stat : *{assignments}">
+            <td>
+                <input type="hidden" th:field="*{assignments[__${stat.index}__].id}">
+                <select th:field="*{assignments[__${stat.index}__].staffId}">
+                    <option value="">-- Choose staff --</option>
+                    <option th:each="st : ${staffList}"
+                            th:value="${st.id}"
+                            th:text="${st.name + ' (' + st.class.simpleName + ' - ' + st.status + ')'}">
+                    </option>
+                </select>
+            </td>
+            <td>
+                <button type="button" onclick="removeStaffRow(this)">Remove</button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <button type="button" onclick="addStaffRow()">+ Assign Another Staff</button>
+
+    <hr>
 
     <button type="submit"
-            th:text="${order.id == null ? 'Save' : 'Update'}">
+            th:text="${order.id == null ? 'Save Order' : 'Update Order'}">
     </button>
-
     <a th:href="@{/order}">Cancel</a>
 
 </form>
+
+<!-- Template-uri ascunse pentru rândurile noi adăugate din JavaScript -->
+<select id="menuItemTemplate" style="display: none;">
+    <option value="">-- Choose item --</option>
+    <option th:each="item : ${menuItems}"
+            th:value="${item.id}"
+            th:text="${item.name + ' (' + item.price + ' RON)'}">
+    </option>
+</select>
+
+<select id="staffTemplate" style="display: none;">
+    <option value="">-- Choose staff --</option>
+    <option th:each="st : ${staffList}"
+            th:value="${st.id}"
+            th:text="${st.name + ' (' + st.class.simpleName + ' - ' + st.status + ')'}">
+    </option>
+</select>
+
+<script>
+    function addItemRow() {
+        const tbody = document.getElementById("orderLinesBody");
+        const index = tbody.querySelectorAll("tr").length;
+        const optionsHtml = document.getElementById("menuItemTemplate").innerHTML;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>
+                <input type="hidden" name="orderLines[${index}].id" value="">
+                <select name="orderLines[${index}].menuItemId">
+                    ${optionsHtml}
+                </select>
+            </td>
+            <td>
+                <input type="number" step="1" name="orderLines[${index}].quantity" value="1">
+            </td>
+            <td>
+                <button type="button" onclick="removeItemRow(this)">Remove</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function removeItemRow(btn) {
+        const tbody = document.getElementById("orderLinesBody");
+        btn.closest("tr").remove();
+        const rows = tbody.querySelectorAll("tr");
+        rows.forEach((row, idx) => {
+            const idInput = row.querySelector("input[type='hidden']");
+            const select = row.querySelector("select");
+            const qtyInput = row.querySelector("input[type='number']");
+            if (idInput) idInput.name = `orderLines[${idx}].id`;
+            if (select) select.name = `orderLines[${idx}].menuItemId`;
+            if (qtyInput) qtyInput.name = `orderLines[${idx}].quantity`;
+        });
+    }
+
+    function addStaffRow() {
+        const tbody = document.getElementById("assignmentsBody");
+        const index = tbody.querySelectorAll("tr").length;
+        const optionsHtml = document.getElementById("staffTemplate").innerHTML;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>
+                <input type="hidden" name="assignments[${index}].id" value="">
+                <select name="assignments[${index}].staffId">
+                    ${optionsHtml}
+                </select>
+            </td>
+            <td>
+                <button type="button" onclick="removeStaffRow(this)">Remove</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function removeStaffRow(btn) {
+        const tbody = document.getElementById("assignmentsBody");
+        btn.closest("tr").remove();
+        const rows = tbody.querySelectorAll("tr");
+        rows.forEach((row, idx) => {
+            const idInput = row.querySelector("input[type='hidden']");
+            const select = row.querySelector("select");
+            if (idInput) idInput.name = `assignments[${idx}].id`;
+            if (select) select.name = `assignments[${idx}].staffId`;
+        });
+    }
+</script>
 
 </body>
 </html>

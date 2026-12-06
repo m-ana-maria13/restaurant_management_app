@@ -6,6 +6,9 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @Entity
 @Table(name = "orderLines")
@@ -15,12 +18,15 @@ public class OrderLine {
     @Id
     private String id;
 
+    @NotBlank(message = "Must enter a Menu Item!")
     private String menuItemId;
+
     @ManyToOne
     @JoinColumn(name = "menuItemId", insertable = false, updatable = false)
     @JsonIgnore// optional, menuItem nu are getter=> jackson il va ignora (el citeste getter si setter tu campurile private)
     private MenuItem menuItem;
 
+    @Positive(message = "Must enter a valid quantity!")
     private double quantity;
 
     private String orderId;
@@ -72,5 +78,7 @@ public class OrderLine {
     public void setOrderId(String orderId) {
         this.orderId = orderId;
     }
+
+    public MenuItem getMenuItem(){return  menuItem;}
 
 }

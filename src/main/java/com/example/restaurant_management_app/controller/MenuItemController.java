@@ -1,12 +1,14 @@
 package com.example.restaurant_management_app.controller;
 
-import com.example.restaurant_management_app.model.Customer;
 import com.example.restaurant_management_app.model.MenuItem;
 import com.example.restaurant_management_app.service.MenuItemService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/menuItem")
@@ -34,15 +36,29 @@ public class MenuItemController {
     }
 
     @PostMapping
-    public String saveMenuItem(MenuItem menuItem){
-        menuItemService.addNewMenuItem(menuItem.getName(),menuItem.getPrice());
+    public String saveMenuItem(@Valid @ModelAttribute("menuItem") MenuItem menuItem,
+                               BindingResult bindingResult,
+                               Model model) {
+        if (bindingResult.hasErrors()) {
+            return "menuItem/form";
+        }
+        try {
+            menuItemService.addNewMenuItem(menuItem.getName(), menuItem.getPrice());
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "menuItem/form";
+        }
         return "redirect:/menuItem";
     }
 
-
     @PostMapping("/{id}/delete")
-    public String deleteMenuItem(@PathVariable("id") String id){
-        menuItemService.deleteMenuItem(id);
+    public String deleteMenuItem(@PathVariable("id") String id,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            menuItemService.deleteMenuItem(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("businessError", e.getMessage());
+        }
         return "redirect:/menuItem";
     }
 
@@ -68,9 +84,18 @@ public class MenuItemController {
 
 
     @PostMapping("/edit")
-    public String updateBill(@ModelAttribute  MenuItem menuItem) {
-        menuItemService.update(menuItem);
-
+    public String updateMenuItem(@Valid @ModelAttribute("menuItem") MenuItem menuItem,
+                                 BindingResult bindingResult,
+                                 Model model) {
+        if (bindingResult.hasErrors()) {
+            return "menuItem/form";
+        }
+        try {
+            menuItemService.update(menuItem);
+        } catch (RuntimeException e) {
+            model.addAttribute("businessError", e.getMessage());
+            return "menuItem/form";
+        }
         return "redirect:/menuItem";
     }
 

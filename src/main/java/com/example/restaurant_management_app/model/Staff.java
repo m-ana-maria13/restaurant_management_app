@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @MappedSuperclass
 public abstract class Staff {
@@ -13,6 +15,9 @@ public abstract class Staff {
         FREE, BUSY
     }
     //private static int counter=1;
+
+    @NotBlank(message = "Staff must have valid name!")
+    @Size(min = 2, max = 50, message = "Name must contain between 2 and 50 characters!")
     private String name;
     @Id
     private String id;
@@ -28,7 +33,9 @@ public abstract class Staff {
         this.status=Status.FREE;
     }
 
-    public Staff(){}
+    public Staff(){
+        this.status=Status.FREE;
+    }
 
     public String getId() {
         return id;
