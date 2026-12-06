@@ -1,10 +1,10 @@
 package com.example.restaurant_management_app.controller;
 
-
 import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Order;
 import com.example.restaurant_management_app.model.OrderAssignment;
 import com.example.restaurant_management_app.model.OrderLine;
+import com.example.restaurant_management_app.model.Staff;
 import com.example.restaurant_management_app.service.MenuItemService;
 import com.example.restaurant_management_app.service.OrderService;
 import com.example.restaurant_management_app.service.StaffService;
@@ -29,8 +29,8 @@ public class OrderController {
     @Autowired
     public OrderController(OrderService service, MenuItemService menuItemService, StaffService staffService) {
         this.orderService = service;
-        this.menuItemService=menuItemService;
-        this.staffService=staffService;
+        this.menuItemService = menuItemService;
+        this.staffService = staffService;
     }
 
     @GetMapping
@@ -39,17 +39,16 @@ public class OrderController {
         return "order/index";
     }
 
-
     @GetMapping("/new")
     public String showForm(Model model) {
         Order order = new Order();
-        order.getOrderLines().add(new OrderLine()); // 1 rând gol inițial pentru primul produs
+        order.getOrderLines().add(new OrderLine());
         order.getAssignments().add(new OrderAssignment());
         model.addAttribute("order", order);
         model.addAttribute("menuItems", menuItemService.getAll());
+        model.addAttribute("staffList", staffService.getAllStaff());
         return "order/form";
     }
-
 
     @PostMapping
     public String saveOrder(@Valid @ModelAttribute("order") Order order,
@@ -62,6 +61,28 @@ public class OrderController {
         }
         try {
             boolean isTakeAway = order.getTakeAway() != null && order.getTakeAway();
+
+            if (order.getAssignments() != null) {
+                List<String> selectedStaff = new ArrayList<>();
+                for (OrderAssignment assignment : order.getAssignments()) {
+                    String sId = assignment.getStaffId();
+                    if (sId != null && !sId.isBlank()) {
+                        if (selectedStaff.contains(sId)) {
+                            throw new BusinessValidationException("Cannot assign the same staff member twice!");
+                        }
+                        selectedStaff.add(sId);
+
+                        Staff st = staffService.findById(sId);
+                        boolean isBusy = (st != null && st.getStatus() == Staff.Status.BUSY)
+                                || orderService.isStaffBusyOnAnotherOrder(sId, null);
+                        if (isBusy) {
+                            String name = (st != null) ? st.getName() : sId;
+                            throw new BusinessValidationException("Staff member " + name + " is already BUSY!");
+                        }
+                    }
+                }
+            }
+
             Order createdOrder = orderService.createOrder(order.getCustomerId(), order.getTableId(), isTakeAway);
 
             if (order.getOrderLines() != null) {
@@ -91,7 +112,6 @@ public class OrderController {
         }
         return "redirect:/order";
     }
-
 
     @PostMapping("/{id}/delete")
     public String deleteOrder(@PathVariable("id") String id,
@@ -181,7 +201,4 @@ public class OrderController {
         }
         return "redirect:/order";
     }
-
-
 }
-
