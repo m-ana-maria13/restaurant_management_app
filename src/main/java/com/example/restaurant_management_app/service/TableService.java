@@ -1,5 +1,6 @@
 package com.example.restaurant_management_app.service;
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.*;
 import com.example.restaurant_management_app.repository.IRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -13,15 +14,18 @@ public class TableService {
     private final IRepository<Table> mysqlRepo;
     private final IRepository<Table> fileRepo;
     private final IRepository<Table> memoryRepo;
+    private final OrderService orderService;
 
     public TableService(StorageModeService storageModeService,
                        @Qualifier("mysqlTableRepo") IRepository<Table> mysqlRepo,
                        @Qualifier("fileTableRepo") IRepository<Table> fileRepo,
-                       @Qualifier("memoryTableRepo") IRepository<Table> memoryRepo) {
+                       @Qualifier("memoryTableRepo") IRepository<Table> memoryRepo,
+                        OrderService orderService) {
         this.storageModeService = storageModeService;
         this.mysqlRepo = mysqlRepo;
         this.fileRepo = fileRepo;
         this.memoryRepo = memoryRepo;
+        this.orderService = orderService;
     }
 
     private IRepository<Table> currentRepo() {
@@ -35,8 +39,8 @@ public class TableService {
     public Table occupyTable(String tableId) {
         Table table = existingTable(tableId);
 
-        if ((table.getOccupiedStatus()).equals(Table.Status.OCCUPIED)) {
-            throw new IllegalStateException("Table already occupied!");
+        if (table.getOccupiedStatus() == Table.Status.OCCUPIED) {
+            throw new BusinessValidationException("Table is already occupied!");
         }
 
         table.setOccupiedStatus(Table.Status.OCCUPIED);
@@ -45,6 +49,16 @@ public class TableService {
 
     public Table releaseTable(String tableId) {
         Table table = existingTable(tableId);
+
+        if (table.getOccupiedStatus() == Table.Status.FREE) {
+            throw new BusinessValidationException("Table is already free!");
+        }
+
+        for (Order order : orderService.getAllOrders()) {
+            if (tableId.equals(order.getTableId()) && order.getStatus() != Order.Status.CLOSED) {
+                throw new BusinessValidationException("Cannot release table while it still has an open order!");
+            }
+        }
 
         table.setOccupiedStatus(Table.Status.FREE);
         return currentRepo().save(table);
@@ -73,24 +87,38 @@ public class TableService {
     private Table existingTable(String id) {
         Table table = currentRepo().findById(id);
         if (table == null) {
-            throw new IllegalArgumentException("Id not valid!");
+            throw new BusinessValidationException("Table not found!");
         }
         return table;
     }
 
     public Table deleteTable(String tableId){
-        if(tableId == null)
-            throw new IllegalArgumentException("Id null!");
+        Table table = existingTable(tableId);
 
-       Table table = currentRepo().findById(tableId);
-        if(table== null)
-            throw new IllegalArgumentException("Invalid id!");
+        if (table.getOccupiedStatus() == Table.Status.OCCUPIED) {
+            throw new BusinessValidationException("Cannot delete an occupied table!");
+        }
+
+        if (table.getOccupiedStatus() == Table.Status.FREE) {
+            for (Order order : orderService.getAllOrders()) {
+                if (table.getId().equals(order.getTableId()) && order.getStatus() != Order.Status.CLOSED) {
+                    throw new BusinessValidationException("occupiedStatus", "Cannot set table to FREE while it has an open order!");
+                }
+            }
+        }
 
         currentRepo().delete(table);
         return table;
     }
 
     public Table addNewTable(List<Order> orders, int nrPeople){
+        if (orders != null && !orders.isEmpty()) {
+            for (Order order : orders) {
+                if (orderService.getOrderById(order.getId()) == null) {
+                    throw new BusinessValidationException("Referenced order does not exist!");
+                }
+            }
+        }
 
         Table table = new Table(orders, nrPeople);
         currentRepo().save(table);
@@ -99,6 +127,16 @@ public class TableService {
     }
 
     public Table update(Table table){
+        existingTable(table.getId());
+
+        if (table.getOccupiedStatus() == Table.Status.FREE) {
+            for (Order order : orderService.getAllOrders()) {
+                if (table.getId().equals(order.getTableId()) && order.getStatus() != Order.Status.CLOSED) {
+                    throw new BusinessValidationException("occupiedStatus", "Cannot set table to FREE while it has an open order!");
+                }
+            }
+        }
+
         currentRepo().save(table);
         return table;
     }

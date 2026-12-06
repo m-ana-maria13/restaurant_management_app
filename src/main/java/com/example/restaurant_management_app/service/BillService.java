@@ -1,6 +1,7 @@
 package com.example.restaurant_management_app.service;
 
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.*;
 import com.example.restaurant_management_app.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,8 +52,119 @@ public class BillService {
     public Bill generateBill(String orderId){
         Order order=orderService.getOrderById(orderId);
         if(order==null){
-            throw new IllegalArgumentException("Order not found!");
+            throw new BusinessValidationException("orderId", "Order not found!");
         }
+
+        if (order.getStatus() == Order.Status.CLOSED) {
+            throw new BusinessValidationException("orderId", "Cannot generate a bill for an already closed order!");
+        }
+
+        for (Bill existing : currentRepo().findAll()) {
+            if (existing.getOrderId().equals(orderId)) {
+                throw new BusinessValidationException("orderId", "A bill already exists for this order!");
+            }
+        }
+
+        if (order.getOrderLines() == null || order.getOrderLines().isEmpty()) {
+            throw new BusinessValidationException("orderId", "Cannot generate a bill for an empty order!");
+        }
+
+        double total = calculateTotal(order);
+        Bill bill= new Bill(orderId,total);
+
+        return currentRepo().save(bill);
+    }
+
+
+
+    public Order payBill(String orderId){
+        Order order=orderService.getOrderById(orderId);
+
+        if(order==null){
+            throw new BusinessValidationException("orderId", "Order not found!");
+        }
+
+        if (order.getOrderLines() == null || order.getOrderLines().isEmpty()) {
+            throw new BusinessValidationException("orderId", "Cannot pay/close an empty order!");
+        }
+
+        if (order.getStatus() == Order.Status.CLOSED) {
+            throw new BusinessValidationException("orderId", "This order is already closed!");
+        }
+
+        boolean hasBill = false;
+        for (Bill bill : currentRepo().findAll()) {
+            if (bill.getOrderId().equals(orderId)) {
+                hasBill = true;
+                break;
+            }
+        }
+        if (!hasBill) {
+            throw new BusinessValidationException("orderId", "Cannot pay an order without a generated bill!");
+        }
+
+       return orderService.closeOrder(orderId);
+        // cand platesc sa se inchide order
+    }
+
+
+    public Bill getBillById(String id){
+        return currentRepo().findById(id);
+    }
+
+    public List<Bill> getAllBills(){
+        return currentRepo().findAll();
+    }
+
+    public Bill deleteBill(String billId){
+        Bill bill = currentRepo().findById(billId);
+        if (bill == null) {
+            throw new BusinessValidationException("Bill not found!");
+        }
+
+        Order order = orderService.getOrderById(bill.getOrderId());
+        if (order != null && order.getStatus() == Order.Status.CLOSED) {
+            throw new BusinessValidationException("Cannot delete a bill for a closed/paid order!");
+        }
+
+        currentRepo().delete(bill);
+        return bill;
+    }
+
+    public Bill update(Bill bill){
+
+        Bill existingBill = currentRepo().findById(bill.getId());
+        if (existingBill == null) {
+            throw new BusinessValidationException("Bill not found!");
+        }
+
+        Order orderVerify= orderService.getOrderById(bill.getOrderId());
+
+        if (orderVerify == null) {
+            throw new BusinessValidationException("orderId", "Order not found!");
+        }
+
+        if (orderVerify.getOrderLines() == null || orderVerify.getOrderLines().isEmpty()) {
+            throw new BusinessValidationException("orderId", "Cannot assign bill to an empty order!");
+        }
+
+        if(orderVerify.getStatus() == Order.Status.CLOSED){
+            throw new BusinessValidationException("orderId", "Cannot assign bill to a closed Order!");
+        }
+
+        for(Bill oneBill : currentRepo().findAll()){
+            if (!oneBill.getId().equals(bill.getId()) && oneBill.getOrderId().equals(bill.getOrderId())) {
+                throw new BusinessValidationException("orderId", "This order is already assigned to another bill!");
+            }
+        }
+
+        bill.setTotalAmount(calculateTotal(orderVerify));
+
+        currentRepo().save(bill);
+        return bill;
+    }
+
+    private double calculateTotal(Order order){
         double subtotal=0.0;
         if(order.getOrderLines() != null){
             for(OrderLine line : order.getOrderLines()){
@@ -70,65 +182,6 @@ public class BillService {
             }
         }
 
-        double total= subtotal-((discount/100)*subtotal);
-        Bill bill= new Bill(orderId,total);
-        return currentRepo().save(bill);
-    }
-
-
-
-    public Order payBill(String orderId){
-        if(orderId==null){
-            throw new IllegalArgumentException("OrderId null!");
-        }
-
-       return orderService.closeOrder(orderId);
-
-    }
-//cand generazi un bill sa se inchida si order cu verificare, Daca order e deja inchis sa apara un pop up. (in close order facut)
-
-
-    public Bill getBillById(String id){
-        return currentRepo().findById(id);
-    }
-
-    public List<Bill> getAllBills(){
-        return currentRepo().findAll();
-    }
-
-    public Bill deleteBill(String billId){
-        if(billId == null)
-            throw new IllegalArgumentException("Id null!");
-
-        Bill bill = currentRepo().findById(billId);
-        if(bill == null)
-            throw new IllegalArgumentException("Invalid id!");
-
-        currentRepo().delete(bill);
-        return bill;
-    }
-
-    public Bill update(Bill bill){
-        Order orderVerify= orderService.getOrderById(bill.getOrderId());
-        if(orderVerify.getStatus() == Order.Status.CLOSED){
-            throw new IllegalArgumentException("Cannot assign bill to a closed Order ");
-        }
-
-        for(Bill oneBill : currentRepo().findAll()){
-            if(oneBill.getOrderId().equals(bill.getOrderId())){
-                throw new IllegalArgumentException("Cannot assign the bill to an order that's already assigned to another bill!");
-            }
-        }
-
-        for(Order order: orderService.getAllOrders()){
-            if(order.getId().equals(bill.getOrderId()) && order.getStatus()!= Order.Status.CLOSED){
-                Bill temporaryBill= generateBill(order.getId());
-                bill.setTotalAmount(temporaryBill.getTotalAmount());
-                deleteBill(temporaryBill.getId());
-            }
-        }
-
-        currentRepo().save(bill);
-        return bill;
+        return  subtotal-((discount/100)*subtotal);
     }
 }

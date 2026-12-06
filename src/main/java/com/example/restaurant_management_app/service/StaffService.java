@@ -1,5 +1,6 @@
 package com.example.restaurant_management_app.service;
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.*;
 import com.example.restaurant_management_app.repository.IRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,13 +22,16 @@ public class StaffService {
     private final IRepository<Server> fileServerRepo;
     private final IRepository<Server> memoryServerRepo;
 
+    private final OrderService orderService;
+
     public StaffService(StorageModeService storageModeService,
                         @Qualifier("mysqlChefRepo") IRepository<Chef> mysqlChefRepo,
                         @Qualifier("fileChefRepo") IRepository<Chef> fileChefRepo,
                         @Qualifier("memoryChefRepo") IRepository<Chef> memoryChefRepo,
                         @Qualifier("mysqlServerRepo") IRepository<Server> mysqlServerRepo,
                         @Qualifier("fileServerRepo") IRepository<Server> fileServerRepo,
-                        @Qualifier("memoryServerRepo") IRepository<Server> memoryServerRepo) {
+                        @Qualifier("memoryServerRepo") IRepository<Server> memoryServerRepo,
+                        OrderService orderService) {
         this.storageModeService = storageModeService;
         this.mysqlChefRepo = mysqlChefRepo;
         this.fileChefRepo = fileChefRepo;
@@ -35,6 +39,7 @@ public class StaffService {
         this.mysqlServerRepo = mysqlServerRepo;
         this.fileServerRepo = fileServerRepo;
         this.memoryServerRepo = memoryServerRepo;
+        this.orderService = orderService;
     }
 
     private IRepository<Chef> currentChefRepo() {
@@ -69,15 +74,38 @@ public class StaffService {
     }
 
     public Staff save(Staff staff) {
+        if (staff.getId() != null && findById(staff.getId()) != null) {
+            throw new BusinessValidationException("id", "A staff member with this ID already exists!");
+        }
+
         if (staff instanceof Chef) {
             return currentChefRepo().save((Chef) staff);
         } else if (staff instanceof Server) {
             return currentServerRepo().save((Server) staff);
         }
-        return null;
+        throw new BusinessValidationException("Invalid staff type!");
     }
 
     public boolean delete(Staff staff) {
+        if (staff == null) {
+            throw new BusinessValidationException("Staff member not found!");
+        }
+        Staff existing = existingStaff(staff.getId());
+
+        if (existing.getStatus() == Staff.Status.BUSY) {
+            throw new BusinessValidationException("Cannot delete a staff member who is currently BUSY!");
+        }
+
+        for (Order order : orderService.getAllOrders()) {
+            if (order.getAssignments() != null) {
+                for (OrderAssignment assignment : order.getAssignments()) {
+                    if (existing.getId().equals(assignment.getStaffId())) {
+                        throw new BusinessValidationException("Cannot delete staff member because they are assigned to existing orders!");
+                    }
+                }
+            }
+        }
+
         if (staff instanceof Chef) {
             return currentChefRepo().delete((Chef) staff);
         } else if (staff instanceof Server) {
@@ -96,9 +124,20 @@ public class StaffService {
     public  Staff changeStatus(String id, Staff.Status status){
         Staff staff = existingStaff(id);
 
-        if (status == null
-                || !(status.equals(Staff.Status.BUSY) || status.equals(Staff.Status.FREE))) {
-            throw new IllegalArgumentException("Status must be Occupied or Free");
+        if (status == null) {
+            throw new BusinessValidationException("status", "Status is required!");
+        }
+
+        if (status == Staff.Status.FREE) {
+            for (Order order : orderService.getAllOrders()) {
+                if (order.getStatus() != Order.Status.CLOSED && order.getAssignments() != null) {
+                    for (OrderAssignment assignment : order.getAssignments()) {
+                        if (id.equals(assignment.getStaffId())) {
+                            throw new BusinessValidationException("status", "Cannot set staff to FREE while assigned to an open order!");
+                        }
+                    }
+                }
+            }
         }
 
         staff.setStatus(status);
@@ -117,19 +156,38 @@ public class StaffService {
             staff = currentServerRepo().findById(id);
         }
         if (staff == null) {
-            throw new IllegalArgumentException("Id not valid!");
+            throw new BusinessValidationException("Staff member not found!");
         }
         return staff;
     }
 
 
     public Staff update(Staff staff){
+        existingStaff(staff.getId());
+
+        if (staff.getId() != null && findById(staff.getId()) != null) {
+            throw new BusinessValidationException("id", "A staff member with this ID already exists!");
+        }
+
+        if (staff.getStatus() == Staff.Status.FREE) {
+            for (Order order : orderService.getAllOrders()) {
+                if (order.getStatus() != Order.Status.CLOSED && order.getAssignments() != null) {
+                    for (OrderAssignment assignment : order.getAssignments()) {
+                        if (staff.getId().equals(assignment.getStaffId())) {
+                            throw new BusinessValidationException("status", "Cannot set staff to FREE while assigned to an open order!");
+                        }
+                    }
+                }
+            }
+        }
+
+
         if (staff instanceof Server)
-            currentServerRepo().save((Server) staff);
+            return currentServerRepo().save((Server) staff);
 
         else if (staff instanceof Chef)
-            currentChefRepo().save((Chef) staff);
-        return staff;
+            return currentChefRepo().save((Chef) staff);
+        throw new BusinessValidationException("Invalid staff type!");
     }
 
 }
