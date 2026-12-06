@@ -123,8 +123,8 @@ public class BillService {
         }
 
         Order order = orderService.getOrderById(bill.getOrderId());
-        if (order != null && order.getStatus() == Order.Status.CLOSED) {
-            throw new BusinessValidationException("Cannot delete a bill for a closed/paid order!");
+        if (order != null && order.getStatus() == Order.Status.OPEN) {
+            throw new BusinessValidationException("Cannot delete a bill for a open order!");
         }
 
         currentRepo().delete(bill);

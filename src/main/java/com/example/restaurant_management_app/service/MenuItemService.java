@@ -96,10 +96,10 @@ public class MenuItemService {
             throw new BusinessValidationException("Menu item not found!");
 
         for (Order order : orderService.getAllOrders()) {
-            if (order.getOrderLines() != null) {
+            if (order.getOrderLines() != null && order.getStatus() == Order.Status.OPEN) {
                 for (OrderLine line : order.getOrderLines()) {
                     if (menuItemId.equals(line.getMenuItemId())) {
-                        throw new BusinessValidationException("Cannot delete menu item because it is used in an existing order!");
+                        throw new BusinessValidationException("Cannot delete menu item because it is used in an open order!");
                     }
                 }
             }

@@ -97,10 +97,10 @@ public class StaffService {
         }
 
         for (Order order : orderService.getAllOrders()) {
-            if (order.getAssignments() != null) {
+            if (order.getAssignments() != null && order.getStatus() == Order.Status.OPEN) {
                 for (OrderAssignment assignment : order.getAssignments()) {
                     if (existing.getId().equals(assignment.getStaffId())) {
-                        throw new BusinessValidationException("Cannot delete staff member because they are assigned to existing orders!");
+                        throw new BusinessValidationException("Cannot delete staff member because they are assigned to an open order!");
                     }
                 }
             }
@@ -130,7 +130,7 @@ public class StaffService {
 
         if (status == Staff.Status.FREE) {
             for (Order order : orderService.getAllOrders()) {
-                if (order.getStatus() != Order.Status.CLOSED && order.getAssignments() != null) {
+                if (order.getStatus() != Order.Status.OPEN && order.getAssignments() != null) {
                     for (OrderAssignment assignment : order.getAssignments()) {
                         if (id.equals(assignment.getStaffId())) {
                             throw new BusinessValidationException("status", "Cannot set staff to FREE while assigned to an open order!");

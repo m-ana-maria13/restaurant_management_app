@@ -88,8 +88,8 @@ public class CustomerService {
 
 
         for (Order order : orderService.getAllOrders()) {
-            if (customerId.equals(order.getCustomerId())) {
-                throw new BusinessValidationException("Cannot delete customer because they have existing orders!");
+            if (customerId.equals(order.getCustomerId()) && order.getStatus() == Order.Status.OPEN) {
+                throw new BusinessValidationException("Cannot delete customer because they have an open order!");
             }
         }
 
