@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -9,6 +8,11 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <h1>Menu Item List</h1>
+
+<div th:if="${businessError}"
+     style="color: #842029; background: #f8d7da; padding: 10px; border-radius: 4px; margin-bottom: 12px;">
+    <span th:text="${businessError}"></span>
+</div>
 
 <p>
     <a th:href="@{/menuItem/new}">Add New Menu Item</a>

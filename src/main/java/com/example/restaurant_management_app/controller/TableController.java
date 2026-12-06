@@ -1,5 +1,6 @@
 package com.example.restaurant_management_app.controller;
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Bill;
 import com.example.restaurant_management_app.model.MenuItem;
 import com.example.restaurant_management_app.model.Order;
@@ -49,8 +50,12 @@ public class TableController {
         }
         try {
             tableService.addNewTable(new ArrayList<>(), table.getNumberPeople());
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "table/form";
         }
         return "redirect:/table";
@@ -62,7 +67,7 @@ public class TableController {
                               org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
         try {
             tableService.deleteTable(id);
-        } catch (RuntimeException e) {
+        } catch (BusinessValidationException e) {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/table";
@@ -101,8 +106,12 @@ public class TableController {
             } else {
                 tableService.update(table);
             }
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "table/form";
         }
         return "redirect:/table";

@@ -1,5 +1,6 @@
 package com.example.restaurant_management_app.controller;
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Server;
 import com.example.restaurant_management_app.service.ServerService;
 import jakarta.validation.Valid;
@@ -41,8 +42,12 @@ public class ServerController {
         }
         try {
             serverService.addNewServer(server.getName(), server.getDesignation());
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "server/form";
         }
         return "redirect:/server";
@@ -53,7 +58,7 @@ public class ServerController {
                                RedirectAttributes redirectAttributes) {
         try {
             serverService.deleteServer(id);
-        } catch (RuntimeException e) {
+        } catch (BusinessValidationException e) {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/server";
@@ -89,8 +94,12 @@ public class ServerController {
             } else {
                 serverService.update(server);
             }
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "server/form";
         }
         return "redirect:/server";

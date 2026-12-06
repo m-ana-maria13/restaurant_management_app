@@ -1,5 +1,6 @@
 package com.example.restaurant_management_app.controller;
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.MenuItem;
 import com.example.restaurant_management_app.service.MenuItemService;
 import jakarta.validation.Valid;
@@ -44,8 +45,12 @@ public class MenuItemController {
         }
         try {
             menuItemService.addNewMenuItem(menuItem.getName(), menuItem.getPrice());
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "menuItem/form";
         }
         return "redirect:/menuItem";
@@ -56,7 +61,7 @@ public class MenuItemController {
                                  RedirectAttributes redirectAttributes) {
         try {
             menuItemService.deleteMenuItem(id);
-        } catch (RuntimeException e) {
+        } catch (BusinessValidationException e) {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/menuItem";
@@ -92,8 +97,12 @@ public class MenuItemController {
         }
         try {
             menuItemService.update(menuItem);
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "menuItem/form";
         }
         return "redirect:/menuItem";

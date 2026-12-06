@@ -1,5 +1,6 @@
 package com.example.restaurant_management_app.controller;
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Bill;
 import com.example.restaurant_management_app.service.BillService;
 import jakarta.validation.Valid;
@@ -45,8 +46,12 @@ public class BillController {
         }
         try {
             billService.generateBill(bill.getOrderId());
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "bill/form";
         }
         return "redirect:/bill";
@@ -57,7 +62,7 @@ public class BillController {
                              RedirectAttributes redirectAttributes) {
         try {
             billService.deleteBill(id);
-        } catch (RuntimeException e) {
+        } catch (BusinessValidationException e) {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/bill";
@@ -90,8 +95,13 @@ public class BillController {
         }
         try {
             billService.update(bill);
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
+
             return "bill/form";
         }
         return "redirect:/bill";
@@ -102,7 +112,7 @@ public class BillController {
                           RedirectAttributes redirectAttributes) {
         try {
             billService.payBill(orderId);
-        } catch (RuntimeException e) {
+        } catch (BusinessValidationException e) {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/bill";

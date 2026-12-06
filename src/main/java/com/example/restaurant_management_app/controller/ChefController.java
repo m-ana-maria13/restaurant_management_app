@@ -1,5 +1,6 @@
 package com.example.restaurant_management_app.controller;
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Chef;
 import com.example.restaurant_management_app.service.ChefService;
 import jakarta.validation.Valid;
@@ -42,8 +43,12 @@ public class ChefController {
         }
         try {
             chefService.saveChef(chef.getName(), chef.getSpecialization());
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "chef/form";
         }
         return "redirect:/chef";
@@ -54,7 +59,7 @@ public class ChefController {
                              RedirectAttributes redirectAttributes) {
         try {
             chefService.deleteChef(id);
-        } catch (RuntimeException e) {
+        } catch (BusinessValidationException e) {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/chef";
@@ -90,8 +95,12 @@ public class ChefController {
             } else {
                 chefService.update(chef);
             }
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "chef/form";
         }
         return "redirect:/chef";

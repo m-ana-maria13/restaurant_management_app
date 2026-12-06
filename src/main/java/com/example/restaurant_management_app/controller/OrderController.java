@@ -1,6 +1,7 @@
 package com.example.restaurant_management_app.controller;
 
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Order;
 import com.example.restaurant_management_app.model.OrderAssignment;
 import com.example.restaurant_management_app.model.OrderLine;
@@ -78,8 +79,12 @@ public class OrderController {
                     }
                 }
             }
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.order", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             model.addAttribute("menuItems", menuItemService.getAll());
             model.addAttribute("staffList", staffService.getAllStaff());
             return "order/form";
@@ -93,7 +98,7 @@ public class OrderController {
                               RedirectAttributes redirectAttributes) {
         try {
             orderService.deleteOrder(id);
-        } catch (RuntimeException e) {
+        } catch (BusinessValidationException e) {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/order";
@@ -164,8 +169,12 @@ public class OrderController {
             order.setAssignments(updatedAssignments);
 
             orderService.update(order);
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.order", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             model.addAttribute("menuItems", menuItemService.getAll());
             model.addAttribute("staffList", staffService.getAllStaff());
             return "order/form";

@@ -1,5 +1,6 @@
 package com.example.restaurant_management_app.controller;
 
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Bill;
 import com.example.restaurant_management_app.model.Chef;
 import com.example.restaurant_management_app.model.Customer;
@@ -50,8 +51,12 @@ public class CustomerController {
         try {
             Customer newCustomer = new Customer(customer.getName(), new ArrayList<>(), customer.getDiscount());
             customerService.registerCustomer(newCustomer);
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "customer/form";
         }
         return "redirect:/customer";
@@ -62,7 +67,7 @@ public class CustomerController {
                                  RedirectAttributes redirectAttributes) {
         try {
             customerService.deleteCustomer(id);
-        } catch (RuntimeException e) {
+        } catch (BusinessValidationException e) {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/customer";
@@ -105,8 +110,12 @@ public class CustomerController {
             } else {
                 customerService.update(customer);
             }
-        } catch (RuntimeException e) {
-            model.addAttribute("businessError", e.getMessage());
+        } catch (BusinessValidationException e) {
+            if (e.getField() != null) {
+                bindingResult.rejectValue(e.getField(), "error.object", e.getMessage());
+            } else {
+                model.addAttribute("businessError", e.getMessage());
+            }
             return "customer/form";
         }
         return "redirect:/customer";
