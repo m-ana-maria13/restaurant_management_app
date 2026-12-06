@@ -2,7 +2,9 @@ package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Bill;
+import com.example.restaurant_management_app.model.Order;
 import com.example.restaurant_management_app.service.BillService;
+import com.example.restaurant_management_app.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -11,29 +13,38 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/bill")
 public class BillController {
     private final BillService billService;
+    private final OrderService orderService;
 
     @Autowired
-    public BillController( BillService billService) {
+    public BillController(BillService billService, OrderService orderService) {
         this.billService = billService;
-
+        this.orderService = orderService;
     }
 
     @GetMapping
-    public String getAllBills(Model model){
-        model.addAttribute("bills", billService.getAllBills()) ;
+    public String getAllBills(Model model) {
+        List<Bill> bills = billService.getAllBills();
+        Map<String, String> billStatuses = new HashMap<>();
+        for (Bill bill : bills) {
+            Order order = orderService.getOrderById(bill.getOrderId());
+            billStatuses.put(bill.getId(), order != null ? order.getStatus().name() : "UNKNOWN");
+        }
+        model.addAttribute("bills", bills);
+        model.addAttribute("billStatuses", billStatuses);
         return "bill/index";
     }
 
-
     @GetMapping("/new")
-    public String showForm(Model model){
-        model.addAttribute("bill", new Bill()) ;
+    public String showForm(Model model) {
+        model.addAttribute("bill", new Bill());
         return "bill/form";
     }
 
@@ -71,8 +82,10 @@ public class BillController {
     @GetMapping("/details/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Bill bill = billService.getBillById(id);
+        Order order = orderService.getOrderById(bill.getOrderId());
 
         model.addAttribute("bill", bill);
+        model.addAttribute("billStatus", order != null ? order.getStatus().name() : "UNKNOWN");
 
         return "bill/details";
     }
@@ -117,5 +130,4 @@ public class BillController {
         }
         return "redirect:/bill";
     }
-
 }
