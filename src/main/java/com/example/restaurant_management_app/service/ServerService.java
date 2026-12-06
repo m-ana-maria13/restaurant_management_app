@@ -1,4 +1,5 @@
 package com.example.restaurant_management_app.service;
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Server;
 import com.example.restaurant_management_app.model.Staff;
 import org.springframework.stereotype.Service;
@@ -39,15 +40,11 @@ public class ServerService {
         return null;
     }
 
-    public Boolean removeStaff(String id) {
-        Server server = existingServer(id);
-        return staffService.delete(server);
-    }
 
     public Server changeDesignation(String id, String newDesignation) {
         Server server = existingServer(id);
         server.setDesignation(newDesignation);
-        return (Server) staffService.save(server);
+        return (Server) staffService.update(server);
     }
 
     public Boolean isBusy(String id) {
@@ -56,42 +53,27 @@ public class ServerService {
     }
 
     public Server changeStatus(String id, Server.Status status) {
-        Server server = existingServer(id);
-
-        if (status == null
-                || !(status.equals(Server.Status.BUSY) || status.equals(Server.Status.FREE))) {
-            throw new IllegalArgumentException("Status must be Occupied or Free");
-        }
-
-        server.setStatus(status);
-        return (Server) staffService.save(server);
+        existingServer(id);
+        return (Server) staffService.changeStatus(id, status);
     }
 
     private Server existingServer(String id) {
         Server server = getById(id);
         if (server == null) {
-            throw new IllegalArgumentException("Id not valid!");
+            throw new BusinessValidationException("Server not found!");
         }
         return server;
     }
 
     public Server deleteServer(String serverId) {
-        if (serverId == null) {
-            throw new IllegalArgumentException("Id null!");
-        }
-
-        Server server = getById(serverId);
-        if (server == null) {
-            throw new IllegalArgumentException("Invalid id!");
-        }
-
+        Server server = existingServer(serverId);
         staffService.delete(server);
         return server;
     }
 
     public Server update(Server server) {
-        staffService.save(server);
-        return server;
+        existingServer(server.getId());
+        return (Server) staffService.update(server);
     }
 
 }

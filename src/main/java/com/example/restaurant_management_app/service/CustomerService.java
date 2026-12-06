@@ -1,15 +1,14 @@
 package com.example.restaurant_management_app.service;
 
 
-import com.example.restaurant_management_app.model.Bill;
+import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Customer;
-import com.example.restaurant_management_app.model.MenuItem;
 import com.example.restaurant_management_app.model.Order;
 import com.example.restaurant_management_app.repository.IRepository;
+import com.example.restaurant_management_app.repository.OrderRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import com.example.restaurant_management_app.repository.CustomerRepository;
 
 import java.util.List;
 
@@ -19,16 +18,19 @@ public class CustomerService {
     private final IRepository<Customer> mysqlRepo;
     private final IRepository<Customer> fileRepo;
     private final IRepository<Customer> memoryRepo;
+    private final OrderService orderService;
 
     @Autowired
     public CustomerService(StorageModeService storageModeService,
                            @Qualifier("mysqlCustomerRepo") IRepository<Customer> mysqlRepo,
                            @Qualifier("fileCustomerRepo") IRepository<Customer> fileRepo,
-                           @Qualifier("memoryCustomerRepo") IRepository<Customer> memoryRepo){
+                           @Qualifier("memoryCustomerRepo") IRepository<Customer> memoryRepo,
+                           OrderService orderService){
         this.storageModeService = storageModeService;
         this.mysqlRepo = mysqlRepo;
         this.fileRepo = fileRepo;
         this.memoryRepo = memoryRepo;
+        this.orderService = orderService;
 
     }
 
@@ -44,11 +46,15 @@ public class CustomerService {
 
 
     public Customer registerCustomer(Customer customer){
-        if(customer==null || customer.getId()==null){
-            throw new IllegalArgumentException("Client invalid");
+        if (customer == null) {
+            throw new BusinessValidationException("Invalid customer!");
         }
-        if(customer.getDiscount()<0 || customer.getDiscount()>70){
-            throw new IllegalArgumentException("Discount between 0%-70%");
+
+        for (Customer existing : currentRepo().findAll()) {
+            if (existing.getName() != null
+                    && existing.getName().trim().equalsIgnoreCase(customer.getName().trim())) {
+                throw new BusinessValidationException("name", "A customer with this name already exists!");
+            }
         }
 
         return currentRepo().save(customer);
@@ -58,11 +64,9 @@ public class CustomerService {
     public Customer updateDiscount(String customerId, int discount){
         Customer customer= currentRepo().findById(customerId);
         if(customer==null ){
-            throw new IllegalArgumentException("Client not found!");
+            throw new BusinessValidationException("Customer not found!");
         }
-        if(discount<0 || discount>70){
-            throw new IllegalArgumentException("Discount between 0%-70%");
-        }
+
         customer.setDiscount(discount);
         return currentRepo().save(customer);
     }
@@ -77,19 +81,36 @@ public class CustomerService {
         return currentRepo().findAll();
     }
 
-    public Customer deleteCustomer(String CustomerId){
-        if(CustomerId == null)
-            throw new IllegalArgumentException("Id null!");
-
-       Customer customer = currentRepo().findById(CustomerId);
+    public Customer deleteCustomer(String customerId){
+       Customer customer = currentRepo().findById(customerId);
         if(customer == null)
-            throw new IllegalArgumentException("Invalid id!");
+            throw new BusinessValidationException("Customer not found!");
+
+
+        for (Order order : orderService.getAllOrders()) {
+            if (customerId.equals(order.getCustomerId())) {
+                throw new BusinessValidationException("Cannot delete customer because they have existing orders!");
+            }
+        }
 
        currentRepo().delete(customer);
         return customer;
     }
 
     public Customer update(Customer customer){
+        Customer existingCustomer = currentRepo().findById(customer.getId());
+        if (existingCustomer == null) {
+            throw new BusinessValidationException("Customer not found!");
+        }
+
+        for (Customer other : currentRepo().findAll()) {
+            if (!other.getId().equals(customer.getId())
+                    && other.getName() != null
+                    && other.getName().trim().equalsIgnoreCase(customer.getName().trim())) {
+                throw new BusinessValidationException("name", "Another customer with this name already exists!");
+            }
+        }
+
         currentRepo().save(customer);
         return customer;
     }
