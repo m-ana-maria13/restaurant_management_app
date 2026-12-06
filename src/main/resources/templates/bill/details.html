@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -15,6 +14,8 @@
 <p>Order ID: <span th:text="${bill.orderId}"></span></p>
 
 <p>Total amount: <span th:text="${bill.totalAmount}"></span></p>
+
+<p>Status: <span th:text="${bill.status}"></span></p>
 
 <a th:href="@{/bill}">Back to list</a>
 

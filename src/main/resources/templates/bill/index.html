@@ -24,6 +24,7 @@
         <th>ID</th>
         <th>Order ID</th>
         <th>Total Amount</th>
+        <th>Status</th>
         <th>Action</th>
     </tr>
     </thead>
@@ -33,6 +34,7 @@
         <td th:text="${item.id}"></td>
         <td th:text="${item.orderId}"></td>
         <td th:text="${item.totalAmount}"></td>
+        <td th:text="${item.status}"></td>
 
         <td style="display: flex; flex-direction: column; gap: 6px;">
             <form th:action="@{/bill/details/{id}(id=${item.id})}" method="get" style="margin: 0;">
