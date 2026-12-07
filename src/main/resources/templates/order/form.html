@@ -7,22 +7,21 @@
 <body>
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<h1 th:text="${order.id == null ? 'Create New Order' : 'Edit Order'}"></h1>
+<h1 th:text="${(isEdit != null and isEdit) ? 'Edit Order' : 'Create New Order'}"></h1>
 
-<!-- Mesaj pentru erori de business din OrderService (ex: Table already occupied!) -->
 <div th:if="${businessError}"
      style="color: #842029; background: #f8d7da; padding: 10px; border-radius: 4px; margin-bottom: 12px;">
     <span th:text="${businessError}"></span>
 </div>
 
-<form th:action="${order.id == null ? '/order' : '/order/edit'}"
+<form th:action="${(isEdit != null and isEdit) ? '/order/edit' : '/order'}"
       th:object="${order}" method="post">
 
     <div th:if="${#fields.hasErrors('*')}" style="color: red; margin-bottom: 10px;">
         Please fix the errors below:
     </div>
 
-    <input type="hidden" th:field="*{id}">
+    <input type="hidden" th:if="${isEdit != null and isEdit}" th:field="*{id}">
 
     <div>
         <label for="customerId">Customer ID:</label><br>
@@ -37,7 +36,7 @@
 
     <div>
         <label for="tableId">Table ID:</label><br>
-        <input type="text" id="tableId" th:field="*{tableId}">
+        <input type="text" id="tableId" th:field="*{tableId}" oninput="validateTableAndTakeAway()">
         <span th:if="${#fields.hasErrors('tableId')}"
               th:errors="*{tableId}"
               style="color: red; display: block; font-size: 0.9em;">
@@ -46,7 +45,7 @@
 
     <br>
 
-    <div th:if="${order.id != null}">
+    <div th:if="${isEdit != null and isEdit}">
         <label for="status">Status:</label><br>
         <select id="status" th:field="*{status}">
             <option th:each="st : ${T(com.example.restaurant_management_app.model.Order.Status).values()}"
@@ -59,13 +58,18 @@
 
     <div>
         <label for="takeAway">Take Away:</label>
-        <input type="checkbox" id="takeAway" th:field="*{takeAway}">
+        <input type="checkbox" id="takeAway" th:field="*{takeAway}" onchange="validateTableAndTakeAway()">
+    </div>
+
+    <!-- Eroare roșie instantă (exact ca la Staff BUSY) când ai Table ID și bifezi Take Away -->
+    <div id="tableTakeAwayInstantError"
+         style="display: none; color: #842029; background: #f8d7da; padding: 10px; border-radius: 4px; margin-top: 10px;">
     </div>
 
     <hr>
 
     <!-- SECȚIUNEA 1: PRODUSELE COMANDATE (OrderLines) -->
-    <h3>Order Items (Menu Items &amp; Quantities)</h3>
+    <h3>Order Items (Menu Items & Quantities)</h3>
 
     <table border="1" cellpadding="6" cellspacing="0" id="orderLinesTable">
         <thead>
@@ -89,14 +93,22 @@
                 <span th:if="${#fields.hasErrors('orderLines[' + stat.index + '].menuItemId')}"
                       th:errors="*{orderLines[__${stat.index}__].menuItemId}"
                       style="color: red; display: block; font-size: 0.85em;">
-                    </span>
+                </span>
             </td>
             <td>
-                <input type="number" step="1" th:field="*{orderLines[__${stat.index}__].quantity}">
+                <input type="number" step="1"
+                       class="qty-input"
+                       th:field="*{orderLines[__${stat.index}__].quantity}"
+                       oninput="validateQuantityRow(this)"
+                       onchange="validateQuantityRow(this)">
+                <span class="qty-instant-error"
+                      style="display: none; color: red; font-size: 0.85em;">
+                    Must enter a valid quantity!
+                </span>
                 <span th:if="${#fields.hasErrors('orderLines[' + stat.index + '].quantity')}"
                       th:errors="*{orderLines[__${stat.index}__].quantity}"
                       style="color: red; display: block; font-size: 0.85em;">
-                    </span>
+                </span>
             </td>
             <td>
                 <button type="button" onclick="removeItemRow(this)">Remove</button>
@@ -111,7 +123,7 @@
     <hr>
 
     <!-- SECȚIUNEA 2: STAFF ASIGNAT (OrderAssignments) -->
-    <h3>Assigned Staff (Chefs &amp; Servers)</h3>
+    <h3>Assigned Staff (Chefs & Servers)</h3>
 
     <table border="1" cellpadding="6" cellspacing="0" id="assignmentsTable">
         <thead>
@@ -124,11 +136,14 @@
         <tr th:each="assign, stat : *{assignments}">
             <td>
                 <input type="hidden" th:field="*{assignments[__${stat.index}__].id}">
-                <select th:field="*{assignments[__${stat.index}__].staffId}">
+                <select th:field="*{assignments[__${stat.index}__].staffId}"
+                        class="staff-select"
+                        onchange="validateStaffSelection()">
                     <option value="">-- Choose staff --</option>
                     <option th:each="st : ${staffList}"
                             th:value="${st.id}"
-                            th:text="${st.name + ' (' + st.class.simpleName + ' - ' + st.status + ')'}">
+                            th:text="${st.name + ' (' + st.status + ')'}"
+                            th:data-status="${st.status}">
                     </option>
                 </select>
             </td>
@@ -139,13 +154,18 @@
         </tbody>
     </table>
 
+    <!-- Eroare roșie instantă la selectarea unui staff BUSY sau duplicat -->
+    <div id="staffInstantError"
+         style="display: none; color: #842029; background: #f8d7da; padding: 10px; border-radius: 4px; margin-top: 10px;">
+    </div>
+
     <br>
     <button type="button" onclick="addStaffRow()">+ Assign Another Staff</button>
 
     <hr>
 
     <button type="submit"
-            th:text="${order.id == null ? 'Save Order' : 'Update Order'}">
+            th:text="${(isEdit != null and isEdit) ? 'Update Order' : 'Save Order'}">
     </button>
     <a th:href="@{/order}">Cancel</a>
 
@@ -164,11 +184,41 @@
     <option value="">-- Choose staff --</option>
     <option th:each="st : ${staffList}"
             th:value="${st.id}"
-            th:text="${st.name + ' (' + st.class.simpleName + ' - ' + st.status + ')'}">
+            th:text="${st.name + ' (' + st.status + ')'}"
+            th:data-status="${st.status}">
     </option>
 </select>
 
 <script>
+    function validateTableAndTakeAway() {
+        const errorBox = document.getElementById("tableTakeAwayInstantError");
+        const tableInput = document.getElementById("tableId");
+        const takeAwayCheckbox = document.getElementById("takeAway");
+        const hasTable = tableInput.value.trim() !== "";
+        const isTakeAway = takeAwayCheckbox.checked;
+
+        if (hasTable && isTakeAway) {
+            errorBox.textContent = "Cannot select Take Away when a Table ID is already assigned!";
+            errorBox.style.display = "block";
+        } else {
+            errorBox.textContent = "";
+            errorBox.style.display = "none";
+        }
+    }
+
+    function validateQuantityRow(input) {
+        const errorSpan = input.parentElement.querySelector(".qty-instant-error");
+        if (!errorSpan) return;
+
+        const val = input.value.trim();
+        const qty = parseFloat(val);
+        if (val !== "" && (isNaN(qty) || qty <= 0)) {
+            errorSpan.style.display = "block";
+        } else {
+            errorSpan.style.display = "none";
+        }
+    }
+
     function addItemRow() {
         const tbody = document.getElementById("orderLinesBody");
         const index = tbody.querySelectorAll("tr").length;
@@ -183,7 +233,11 @@
                 </select>
             </td>
             <td>
-                <input type="number" step="1" name="orderLines[${index}].quantity" value="1">
+                <input type="number" step="1" class="qty-input" name="orderLines[${index}].quantity" value="1"
+                       oninput="validateQuantityRow(this)" onchange="validateQuantityRow(this)">
+                <span class="qty-instant-error" style="display: none; color: red; font-size: 0.85em;">
+                    Must enter a valid quantity!
+                </span>
             </td>
             <td>
                 <button type="button" onclick="removeItemRow(this)">Remove</button>
@@ -215,7 +269,9 @@
         tr.innerHTML = `
             <td>
                 <input type="hidden" name="assignments[${index}].id" value="">
-                <select name="assignments[${index}].staffId">
+                <select name="assignments[${index}].staffId"
+                        class="staff-select"
+                        onchange="validateStaffSelection()">
                     ${optionsHtml}
                 </select>
             </td>
@@ -236,7 +292,45 @@
             if (idInput) idInput.name = `assignments[${idx}].id`;
             if (select) select.name = `assignments[${idx}].staffId`;
         });
+        validateStaffSelection();
     }
+
+    function validateStaffSelection() {
+        const errorBox = document.getElementById("staffInstantError");
+        const allSelects = document.querySelectorAll("#assignmentsBody .staff-select");
+        const selectedIds = [];
+        const errors = [];
+
+        allSelects.forEach(sel => {
+            const val = sel.value;
+            if (!val) return;
+
+            const chosenOption = sel.options[sel.selectedIndex];
+            const status = chosenOption.getAttribute("data-status");
+            const label = chosenOption.text;
+
+            if (status === "BUSY") {
+                errors.push(`Staff member ${label} is already BUSY and cannot be assigned!`);
+            } else if (selectedIds.includes(val)) {
+                errors.push(`Cannot assign the same staff member (${label}) twice!`);
+            }
+            selectedIds.push(val);
+        });
+
+        if (errors.length > 0) {
+            errorBox.innerHTML = errors.join("<br>");
+            errorBox.style.display = "block";
+        } else {
+            errorBox.innerHTML = "";
+            errorBox.style.display = "none";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        validateTableAndTakeAway();
+        document.querySelectorAll("#orderLinesBody .qty-input").forEach(validateQuantityRow);
+        validateStaffSelection();
+    });
 </script>
 
 </body>

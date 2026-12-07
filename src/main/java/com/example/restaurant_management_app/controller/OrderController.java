@@ -42,9 +42,11 @@ public class OrderController {
     @GetMapping("/new")
     public String showForm(Model model) {
         Order order = new Order();
+        order.setId(null);
         order.getOrderLines().add(new OrderLine());
         order.getAssignments().add(new OrderAssignment());
         model.addAttribute("order", order);
+        model.addAttribute("isEdit", false);
         model.addAttribute("menuItems", menuItemService.getAll());
         model.addAttribute("staffList", staffService.getAllStaff());
         return "order/form";
@@ -54,7 +56,9 @@ public class OrderController {
     public String saveOrder(@Valid @ModelAttribute("order") Order order,
                             BindingResult bindingResult,
                             Model model) {
+        order.setId(null);
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", false);
             model.addAttribute("menuItems", menuItemService.getAll());
             model.addAttribute("staffList", staffService.getAllStaff());
             return "order/form";
@@ -83,11 +87,8 @@ public class OrderController {
                         selectedStaff.add(sId);
 
                         Staff st = staffService.findById(sId);
-                        boolean isBusy = (st != null && st.getStatus() == Staff.Status.BUSY)
-                                || orderService.isStaffBusyOnAnotherOrder(sId, null);
-                        if (isBusy) {
-                            String name = (st != null) ? st.getName() : sId;
-                            throw new BusinessValidationException("Staff member " + name + " is already BUSY!");
+                        if (st != null && st.getStatus() == Staff.Status.BUSY) {
+                            throw new BusinessValidationException("Staff member " + st.getName() + " is already BUSY!");
                         }
                     }
                 }
@@ -116,6 +117,7 @@ public class OrderController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", false);
             model.addAttribute("menuItems", menuItemService.getAll());
             model.addAttribute("staffList", staffService.getAllStaff());
             return "order/form";
@@ -153,6 +155,7 @@ public class OrderController {
             order.setAssignments(new ArrayList<>());
         }
         model.addAttribute("order", order);
+        model.addAttribute("isEdit", true);
         model.addAttribute("menuItems", menuItemService.getAll());
         model.addAttribute("staffList", staffService.getAllStaff());
         return "order/form";
@@ -163,15 +166,29 @@ public class OrderController {
                               BindingResult bindingResult,
                               Model model) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
             model.addAttribute("menuItems", menuItemService.getAll());
             model.addAttribute("staffList", staffService.getAllStaff());
             return "order/form";
         }
         try {
+            Order existingOrder = orderService.getOrderById(order.getId());
+            List<String> alreadyAssignedIds = new ArrayList<>();
+            if (existingOrder != null && existingOrder.getAssignments() != null) {
+                for (OrderAssignment oldAssign : existingOrder.getAssignments()) {
+                    if (oldAssign.getStaffId() != null) {
+                        alreadyAssignedIds.add(oldAssign.getStaffId());
+                    }
+                }
+            }
+
             List<OrderLine> updatedLines = new ArrayList<>();
             if (order.getOrderLines() != null) {
                 for (OrderLine line : order.getOrderLines()) {
                     if (line.getMenuItemId() != null && !line.getMenuItemId().isBlank()) {
+                        if (line.getQuantity() <= 0) {
+                            throw new BusinessValidationException("Quantity must be greater than 0!");
+                        }
                         if (line.getId() == null || line.getId().isBlank()) {
                             updatedLines.add(new OrderLine(line.getMenuItemId(), line.getQuantity(), order.getId()));
                         } else {
@@ -185,10 +202,22 @@ public class OrderController {
 
             List<OrderAssignment> updatedAssignments = new ArrayList<>();
             if (order.getAssignments() != null) {
+                List<String> selectedStaff = new ArrayList<>();
                 for (OrderAssignment assignment : order.getAssignments()) {
-                    if (assignment.getStaffId() != null && !assignment.getStaffId().isBlank()) {
+                    String sId = assignment.getStaffId();
+                    if (sId != null && !sId.isBlank()) {
+                        if (selectedStaff.contains(sId)) {
+                            throw new BusinessValidationException("Cannot assign the same staff member twice!");
+                        }
+                        selectedStaff.add(sId);
+
+                        Staff st = staffService.findById(sId);
+                        if (st != null && st.getStatus() == Staff.Status.BUSY && !alreadyAssignedIds.contains(sId)) {
+                            throw new BusinessValidationException("Staff member " + st.getName() + " is already BUSY on another order!");
+                        }
+
                         if (assignment.getId() == null || assignment.getId().isBlank()) {
-                            updatedAssignments.add(new OrderAssignment(order.getId(), assignment.getStaffId()));
+                            updatedAssignments.add(new OrderAssignment(order.getId(), sId));
                         } else {
                             assignment.setOrderId(order.getId());
                             updatedAssignments.add(assignment);
@@ -205,6 +234,7 @@ public class OrderController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", true);
             model.addAttribute("menuItems", menuItemService.getAll());
             model.addAttribute("staffList", staffService.getAllStaff());
             return "order/form";
