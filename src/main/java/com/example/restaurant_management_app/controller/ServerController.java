@@ -29,7 +29,10 @@ public class ServerController {
 
     @GetMapping("/new")
     public String showForm(Model model) {
-        model.addAttribute("server", new Server());
+        Server server = new Server();
+        server.setId(null);
+        model.addAttribute("server", server);
+        model.addAttribute("isEdit", false);
         return "server/form";
     }
 
@@ -37,7 +40,9 @@ public class ServerController {
     public String saveServer(@Valid @ModelAttribute("server") Server server,
                              BindingResult bindingResult,
                              Model model) {
+        server.setId(null);
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", false);
             return "server/form";
         }
         try {
@@ -48,6 +53,7 @@ public class ServerController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", false);
             return "server/form";
         }
         return "redirect:/server";
@@ -75,6 +81,7 @@ public class ServerController {
     public String showEditForm(@PathVariable String id, Model model) {
         Server server = serverService.getById(id);
         model.addAttribute("server", server);
+        model.addAttribute("isEdit", true);
         return "server/form";
     }
 
@@ -83,6 +90,7 @@ public class ServerController {
                                BindingResult bindingResult,
                                Model model) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
             return "server/form";
         }
         try {
@@ -100,6 +108,7 @@ public class ServerController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", true);
             return "server/form";
         }
         return "redirect:/server";

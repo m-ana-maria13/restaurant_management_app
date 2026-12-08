@@ -1,9 +1,6 @@
 package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.exception.BusinessValidationException;
-import com.example.restaurant_management_app.model.Bill;
-import com.example.restaurant_management_app.model.MenuItem;
-import com.example.restaurant_management_app.model.Order;
 import com.example.restaurant_management_app.model.Table;
 import com.example.restaurant_management_app.service.TableService;
 import jakarta.validation.Valid;
@@ -12,9 +9,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
-import java.util.List;
 
 @Controller
 @RequestMapping("/table")
@@ -22,30 +19,32 @@ public class TableController {
     public final TableService tableService;
 
     @Autowired
-    public TableController(TableService service){
+    public TableController(TableService service) {
         this.tableService = service;
     }
 
-
     @GetMapping
-    public String getAllTables(Model model){
-        model.addAttribute("tables", tableService.getAllTables()) ;
+    public String getAllTables(Model model) {
+        model.addAttribute("tables", tableService.getAllTables());
         return "table/index";
     }
 
-
     @GetMapping("/new")
-    public String showForm(Model model){
-        model.addAttribute("table", new Table());
+    public String showForm(Model model) {
+        Table table = new Table();
+        table.setId(null);
+        model.addAttribute("table", table);
+        model.addAttribute("isEdit", false);
         return "table/form";
     }
-
 
     @PostMapping
     public String createTable(@Valid @ModelAttribute("table") Table table,
                               BindingResult bindingResult,
                               Model model) {
+        table.setId(null);
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", false);
             return "table/form";
         }
         try {
@@ -56,15 +55,15 @@ public class TableController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", false);
             return "table/form";
         }
         return "redirect:/table";
     }
 
-
     @PostMapping("/{id}/delete")
     public String deleteTable(@PathVariable("id") String id,
-                              org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+                              RedirectAttributes redirectAttributes) {
         try {
             tableService.deleteTable(id);
         } catch (BusinessValidationException e) {
@@ -76,18 +75,15 @@ public class TableController {
     @GetMapping("/details/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Table table = tableService.getTableById(id);
-
-        model.addAttribute("table",table);
-
+        model.addAttribute("table", table);
         return "table/details";
     }
 
     @GetMapping("/edit/{id}")
     public String showEditForm(@PathVariable String id, Model model) {
         Table table = tableService.getTableById(id);
-
         model.addAttribute("table", table);
-
+        model.addAttribute("isEdit", true);
         return "table/form";
     }
 
@@ -96,6 +92,7 @@ public class TableController {
                               BindingResult bindingResult,
                               Model model) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
             return "table/form";
         }
         try {
@@ -112,11 +109,9 @@ public class TableController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", true);
             return "table/form";
         }
         return "redirect:/table";
     }
-
-
-
 }

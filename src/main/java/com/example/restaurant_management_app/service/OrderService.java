@@ -78,8 +78,12 @@ public class OrderService {
             }
             tableService.occupyTable(tableId);
         } else {
+            if(tableId != null){
+                throw new BusinessValidationException("Can not occupy a table if it is takeaway!");
+            }
             tableId = null;
         }
+
 
         Order order = new Order(customerId, tableId, takeAway);
         order = currentRepo().save(order);

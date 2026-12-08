@@ -30,7 +30,10 @@ public class ChefController {
 
     @GetMapping("/new")
     public String showForm(Model model) {
-        model.addAttribute("chef", new Chef());
+        Chef chef = new Chef();
+        chef.setId(null);
+        model.addAttribute("chef", chef);
+        model.addAttribute("isEdit", false);
         return "chef/form";
     }
 
@@ -38,7 +41,9 @@ public class ChefController {
     public String saveChef(@Valid @ModelAttribute("chef") Chef chef,
                            BindingResult bindingResult,
                            Model model) {
+        chef.setId(null);
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", false);
             return "chef/form";
         }
         try {
@@ -49,6 +54,7 @@ public class ChefController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", false);
             return "chef/form";
         }
         return "redirect:/chef";
@@ -76,6 +82,7 @@ public class ChefController {
     public String showEditForm(@PathVariable String id, Model model) {
         Chef chef = chefService.getById(id);
         model.addAttribute("chef", chef);
+        model.addAttribute("isEdit", true);
         return "chef/form";
     }
 
@@ -84,6 +91,7 @@ public class ChefController {
                              BindingResult bindingResult,
                              Model model) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
             return "chef/form";
         }
         try {
@@ -101,6 +109,7 @@ public class ChefController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", true);
             return "chef/form";
         }
         return "redirect:/chef";

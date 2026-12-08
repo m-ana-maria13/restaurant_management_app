@@ -1,8 +1,6 @@
 package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.exception.BusinessValidationException;
-import com.example.restaurant_management_app.model.Bill;
-import com.example.restaurant_management_app.model.Chef;
 import com.example.restaurant_management_app.model.Customer;
 import com.example.restaurant_management_app.service.CustomerService;
 import jakarta.validation.Valid;
@@ -14,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
-import java.util.List;
 
 @Controller
 @RequestMapping("/customer")
@@ -27,17 +24,18 @@ public class CustomerController {
         this.customerService = customerService;
     }
 
-
     @GetMapping
-    public String getAllCustomers(Model model){
-        model.addAttribute("customers",customerService.getAllCustomers()) ;
+    public String getAllCustomers(Model model) {
+        model.addAttribute("customers", customerService.getAllCustomers());
         return "customer/index";
     }
 
-
     @GetMapping("/new")
-    public String showForm(Model model){
-        model.addAttribute("customer",new Customer()) ;
+    public String showForm(Model model) {
+        Customer customer = new Customer();
+        customer.setId(null);
+        model.addAttribute("customer", customer);
+        model.addAttribute("isEdit", false);
         return "customer/form";
     }
 
@@ -45,7 +43,9 @@ public class CustomerController {
     public String saveCustomer(@Valid @ModelAttribute("customer") Customer customer,
                                BindingResult bindingResult,
                                Model model) {
+        customer.setId(null);
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", false);
             return "customer/form";
         }
         try {
@@ -57,6 +57,7 @@ public class CustomerController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", false);
             return "customer/form";
         }
         return "redirect:/customer";
@@ -73,32 +74,27 @@ public class CustomerController {
         return "redirect:/customer";
     }
 
-
-
     @GetMapping("/details/{id}")
     public String showDetails(@PathVariable String id, Model model) {
-        Customer customer= customerService.getCustomerById(id);
-
+        Customer customer = customerService.getCustomerById(id);
         model.addAttribute("customer", customer);
-
         return "customer/details";
     }
 
     @GetMapping("/edit/{id}")
     public String showEditForm(@PathVariable String id, Model model) {
-        Customer customer= customerService.getCustomerById(id);
-
+        Customer customer = customerService.getCustomerById(id);
         model.addAttribute("customer", customer);
-
+        model.addAttribute("isEdit", true);
         return "customer/form";
     }
-
 
     @PostMapping("/edit")
     public String updateCustomer(@Valid @ModelAttribute("customer") Customer customer,
                                  BindingResult bindingResult,
                                  Model model) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
             return "customer/form";
         }
         try {
@@ -116,9 +112,9 @@ public class CustomerController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", true);
             return "customer/form";
         }
         return "redirect:/customer";
     }
 }
-

@@ -44,7 +44,10 @@ public class BillController {
 
     @GetMapping("/new")
     public String showForm(Model model) {
-        model.addAttribute("bill", new Bill());
+        Bill bill = new Bill();
+        bill.setId(null);
+        model.addAttribute("bill", bill);
+        model.addAttribute("isEdit", false);
         return "bill/form";
     }
 
@@ -52,7 +55,9 @@ public class BillController {
     public String saveBill(@Valid @ModelAttribute("bill") Bill bill,
                            BindingResult bindingResult,
                            Model model) {
+        bill.setId(null);
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", false);
             return "bill/form";
         }
         try {
@@ -63,6 +68,7 @@ public class BillController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
+            model.addAttribute("isEdit", false);
             return "bill/form";
         }
         return "redirect:/bill";
@@ -95,6 +101,7 @@ public class BillController {
         Bill bill = billService.getBillById(id);
 
         model.addAttribute("bill", bill);
+        model.addAttribute("isEdit", true);
 
         return "bill/form";
     }
@@ -104,6 +111,7 @@ public class BillController {
                              BindingResult bindingResult,
                              Model model) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
             return "bill/form";
         }
         try {
@@ -114,7 +122,7 @@ public class BillController {
             } else {
                 model.addAttribute("businessError", e.getMessage());
             }
-
+            model.addAttribute("isEdit", true);
             return "bill/form";
         }
         return "redirect:/bill";

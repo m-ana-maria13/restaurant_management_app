@@ -7,7 +7,7 @@
 <body>
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<h1 th:text="${menuItem.id == null ? 'Add New Menu Item' : 'Edit Menu Item'}"></h1>
+<h1 th:text="${(isEdit != null and isEdit) ? 'Edit Menu Item' : 'Add New Menu Item'}"></h1>
 
 <!-- Mesaj pentru erori de business din MenuItemService -->
 <div th:if="${businessError}"
@@ -15,7 +15,7 @@
     <span th:text="${businessError}"></span>
 </div>
 
-<form th:action="${menuItem.id == null ? '/menuItem' : '/menuItem/edit'}"
+<form th:action="${(isEdit != null and isEdit) ? '/menuItem/edit' : '/menuItem'}"
       th:object="${menuItem}" method="post">
 
     <!-- Mesaj general dacă există erori de validare pe câmpuri -->
@@ -23,7 +23,7 @@
         Please fix the errors below:
     </div>
 
-    <input type="hidden" th:field="*{id}">
+    <input type="hidden" th:if="${isEdit != null and isEdit}" th:field="*{id}">
 
     <div>
         <label for="name">Name:</label><br>
@@ -48,7 +48,7 @@
     <br>
 
     <button type="submit"
-            th:text="${menuItem.id == null ? 'Save' : 'Update'}">
+            th:text="${(isEdit != null and isEdit) ? 'Update' : 'Save'}">
     </button>
 
     <a th:href="@{/menuItem}">Cancel</a>
