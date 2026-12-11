@@ -22,7 +22,7 @@ public class OrderAssignment {
     @JsonIgnore
     private Order order;
 
-    @NotBlank(message = "Must select a staff member!")
+
     private String staffId;
    // nu mai am fk, deoarece nu am tabelul staff. Verificarea daca staffId este valid se face de codul java, in service , nu de mysql
 

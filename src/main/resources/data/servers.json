@@ -4,11 +4,6 @@
   "id" : "12",
   "status" : "FREE"
 }, {
-  "name" : "Sophia Harris",
-  "designation" : "Head Waiter",
-  "id" : "13",
-  "status" : "BUSY"
-}, {
   "name" : "Isabella Moore",
   "designation" : "Waiter",
   "id" : "14",
@@ -47,5 +42,10 @@
   "name" : "Emma John",
   "designation" : "Senior Server",
   "id" : "11",
+  "status" : "BUSY"
+}, {
+  "name" : "Sophia Harris",
+  "designation" : "Head Waiter",
+  "id" : "13",
   "status" : "BUSY"
 } ]

@@ -46,6 +46,14 @@
     </tbody>
 </table>
 
+<h3>Assigned Staff</h3>
+<div th:if="${#lists.isEmpty(assignedStaffLabels)}">
+    <p>No staff assigned.</p>
+</div>
+<ul th:unless="${#lists.isEmpty(assignedStaffLabels)}">
+    <li th:each="label : ${assignedStaffLabels}" th:text="${label}"></li>
+</ul>
+
 <a th:href="@{/order}">Back to list</a>
 
 </body>

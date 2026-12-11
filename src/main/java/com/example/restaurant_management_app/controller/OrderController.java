@@ -77,8 +77,8 @@ public class OrderController {
                 }
             }
 
+            List<String> selectedStaff = new ArrayList<>();
             if (order.getAssignments() != null) {
-                List<String> selectedStaff = new ArrayList<>();
                 for (OrderAssignment assignment : order.getAssignments()) {
                     String sId = assignment.getStaffId();
                     if (sId != null && !sId.isBlank()) {
@@ -86,13 +86,11 @@ public class OrderController {
                             throw new BusinessValidationException("Cannot assign the same staff member twice!");
                         }
                         selectedStaff.add(sId);
-
-                        Staff st = staffService.findById(sId);
-                        if (st != null && st.getStatus() == Staff.Status.BUSY) {
-                            throw new BusinessValidationException("Staff member " + st.getName() + " is already BUSY!");
-                        }
                     }
                 }
+            }
+            if (selectedStaff.isEmpty()) {
+                throw new BusinessValidationException("At least one staff member must be assigned to the order!");
             }
 
             Order createdOrder = orderService.createOrder(order.getCustomerId(), order.getTableId(), isTakeAway);
@@ -126,6 +124,7 @@ public class OrderController {
         return "redirect:/order";
     }
 
+
     @PostMapping("/{id}/delete")
     public String deleteOrder(@PathVariable("id") String id,
                               RedirectAttributes redirectAttributes) {
@@ -142,8 +141,25 @@ public class OrderController {
         Order order = orderService.getOrderById(id);
         Customer customer = customerService.getCustomerById(order.getCustomerId());
 
+        List<String> assignedStaffLabels = new ArrayList<>();
+        if (order.getAssignments() != null) {
+            for (OrderAssignment assignment : order.getAssignments()) {
+                if (assignment.getStaffId() == null || assignment.getStaffId().isBlank()) {
+                    assignedStaffLabels.add("UNKNOWN");
+                } else {
+                    Staff staff = staffService.findById(assignment.getStaffId());
+                    if (staff != null) {
+                        assignedStaffLabels.add(staff.getName() + " (" + staff.getClass().getSimpleName() + ")");
+                    } else {
+                        assignedStaffLabels.add("UNKNOWN");
+                    }
+                }
+            }
+        }
+
         model.addAttribute("order", order);
         model.addAttribute("customerName", customer != null ? customer.getName() : "UNKNOWN");
+        model.addAttribute("assignedStaffLabels", assignedStaffLabels);
         model.addAttribute("newOrderLine", new OrderLine());
         model.addAttribute("menuItems", menuItemService.getAll());
         return "order/details";
@@ -205,8 +221,8 @@ public class OrderController {
             order.setOrderLines(updatedLines);
 
             List<OrderAssignment> updatedAssignments = new ArrayList<>();
+            List<String> selectedStaff = new ArrayList<>();
             if (order.getAssignments() != null) {
-                List<String> selectedStaff = new ArrayList<>();
                 for (OrderAssignment assignment : order.getAssignments()) {
                     String sId = assignment.getStaffId();
                     if (sId != null && !sId.isBlank()) {
@@ -214,11 +230,6 @@ public class OrderController {
                             throw new BusinessValidationException("Cannot assign the same staff member twice!");
                         }
                         selectedStaff.add(sId);
-
-                        Staff st = staffService.findById(sId);
-                        if (st != null && st.getStatus() == Staff.Status.BUSY && !alreadyAssignedIds.contains(sId)) {
-                            throw new BusinessValidationException("Staff member " + st.getName() + " is already BUSY on another order!");
-                        }
 
                         if (assignment.getId() == null || assignment.getId().isBlank()) {
                             updatedAssignments.add(new OrderAssignment(order.getId(), sId));
@@ -228,6 +239,9 @@ public class OrderController {
                         }
                     }
                 }
+            }
+            if (updatedAssignments.isEmpty()) {
+                throw new BusinessValidationException("At least one staff member must be assigned to the order!");
             }
             order.setAssignments(updatedAssignments);
 

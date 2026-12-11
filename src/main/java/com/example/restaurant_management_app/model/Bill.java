@@ -15,7 +15,7 @@ public class Bill {
     @Id
     private String id;
 
-    @NotBlank(message = "Must enter the id of the order!")
+
     private String orderId;
 
     @OneToOne

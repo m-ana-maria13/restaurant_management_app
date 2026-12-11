@@ -51,6 +51,24 @@ public class OrderService {
         throw new IllegalStateException("Modul de stocare nu a fost selectat încă!");
     }
 
+
+
+    private void validateAtLeastOneStaff(Order order) {
+        boolean hasValidStaff = false;
+        if (order.getAssignments() != null) {
+            for (OrderAssignment assignment : order.getAssignments()) {
+                if (assignment.getStaffId() != null && !assignment.getStaffId().isBlank()) {
+                    hasValidStaff = true;
+                    break;
+                }
+            }
+        }
+        if (!hasValidStaff) {
+            throw new BusinessValidationException("At least one staff member must be assigned to the order!");
+        }
+    }
+
+
     public boolean isStaffBusyOnAnotherOrder(String staffId, String currentOrderId) {
         for (Order existingOrder : currentRepo().findAll()) {
             if (existingOrder.getStatus() == Order.Status.OPEN
@@ -78,7 +96,7 @@ public class OrderService {
             }
             tableService.occupyTable(tableId);
         } else {
-            if(tableId != null){
+            if(tableId != null && !tableId.isBlank()){
                 throw new BusinessValidationException("Can not occupy a table if it is takeaway!");
             }
             tableId = null;
@@ -87,6 +105,7 @@ public class OrderService {
 
         Order order = new Order(customerId, tableId, takeAway);
         order = currentRepo().save(order);
+
 
         customer.addOrders(order);
         customerService.update(customer);
@@ -99,6 +118,21 @@ public class OrderService {
         return order;
     }
 
+
+    public Boolean hasBill(String orderId){
+        if(orderId==null){
+            return false;
+        }
+        for (Bill bill : billService.getAllBills()){
+            if(orderId.equals(bill.getOrderId())){
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+
     public Order addOrderLine(String orderId, String menuItemId, double quantity) {
         Order order = currentRepo().findById(orderId);
         if (order == null) {
@@ -107,6 +141,12 @@ public class OrderService {
         if (!Order.Status.OPEN.equals(order.getStatus())) {
             throw new BusinessValidationException("Order is closed, cannot add items!");
         }
+
+        if (hasBill(orderId)) {
+            throw new BusinessValidationException("Cannot add or modify items on an order that already has a generated bill!");
+        }
+
+
         if (quantity <= 0) {
             throw new BusinessValidationException("Quantity must be greater than 0!");
         }
@@ -146,13 +186,14 @@ public class OrderService {
             throw new BusinessValidationException("Cannot assign staff to a closed order!");
         }
 
+        if (hasBill(orderId)) {
+            throw new BusinessValidationException("Cannot add or modify items on an order that already has a generated bill!");
+        }
+
+
         Staff staff = staffService.findById(staffId);
         if (staff == null) {
             throw new BusinessValidationException("staffId", "Staff member not found!");
-        }
-
-        if (staff.getStatus() == Staff.Status.BUSY || isStaffBusyOnAnotherOrder(staffId, orderId)) {
-            throw new BusinessValidationException("Staff member " + staff.getName() + " is already BUSY!");
         }
 
         if (order.getAssignments() == null) {
@@ -168,7 +209,9 @@ public class OrderService {
         OrderAssignment orderAssignment = new OrderAssignment(orderId, staffId);
         order.getAssignments().add(orderAssignment);
 
-        staffService.changeStatus(staffId, Staff.Status.BUSY);
+        if(staff.getStatus()==Staff.Status.FREE){
+            staffService.changeStatus(staffId, Staff.Status.BUSY);
+        }
 
         return currentRepo().save(order);
     }
@@ -222,9 +265,21 @@ public class OrderService {
             throw new BusinessValidationException("Order not found!");
         }
 
-        if (order.getStatus() == Order.Status.OPEN) {
-            throw new BusinessValidationException("Cannot delete an open order! Close it first.");
+
+        if (order.getStatus() == Order.Status.OPEN){
+                throw new BusinessValidationException("Cannot delete an open order! Close it first.");
         }
+
+        List<Bill> bills= billService.getAllBills();
+
+        for( Bill bill : bills){
+            if (orderId.equals(bill.getOrderId())) {
+                bill.setOrderId(null);
+                billService.saveDirect(bill);
+            }
+        }
+
+
 
         currentRepo().delete(order);
         return order;
@@ -235,6 +290,16 @@ public class OrderService {
         if (existingOrder == null) {
             throw new BusinessValidationException("Order not found!");
         }
+
+        if (hasBill(order.getId())) {
+            throw new BusinessValidationException("Cannot modify an order that already has a generated bill!");
+        }
+        validateAtLeastOneStaff(order);
+
+        if (existingOrder.getStatus() == Order.Status.CLOSED) {
+            throw new BusinessValidationException("Cannot modify a closed order!");
+        }
+
 
         if (customerService.getCustomerById(order.getCustomerId()) == null) {
             throw new BusinessValidationException("customerId", "Customer not found!");
@@ -292,14 +357,6 @@ public class OrderService {
                 Staff staff = staffService.findById(staffId);
                 if (staff == null) {
                     throw new BusinessValidationException("Staff member not found!");
-                }
-
-                boolean wasAlreadyOnThisOrder = previouslyAssignedStaffIds.contains(staffId);
-                boolean isBusyElsewhere = (!wasAlreadyOnThisOrder && staff.getStatus() == Staff.Status.BUSY)
-                        || isStaffBusyOnAnotherOrder(staffId, order.getId());
-
-                if (isBusyElsewhere) {
-                    throw new BusinessValidationException("Staff member " + staff.getName() + " is currently BUSY on another order!");
                 }
             }
         }

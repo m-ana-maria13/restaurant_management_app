@@ -4,11 +4,6 @@
   "id" : "2",
   "status" : "FREE"
 }, {
-  "name" : "Michael Wilson",
-  "specialization" : "Asian cuisine",
-  "id" : "3",
-  "status" : "BUSY"
-}, {
   "name" : "James Taylor",
   "specialization" : "Grill",
   "id" : "4",
@@ -48,4 +43,9 @@
   "specialization" : "Italian cuisine_",
   "id" : "1",
   "status" : null
+}, {
+  "name" : "Michael Wilson",
+  "specialization" : "Asian cuisine",
+  "id" : "3",
+  "status" : "BUSY"
 } ]

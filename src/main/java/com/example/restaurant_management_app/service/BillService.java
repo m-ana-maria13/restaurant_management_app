@@ -60,7 +60,7 @@ public class BillService {
         }
 
         for (Bill existing : currentRepo().findAll()) {
-            if (existing.getOrderId().equals(orderId)) {
+            if ( orderId !=null && orderId.equals(existing.getOrderId())){
                 throw new BusinessValidationException("orderId", "A bill already exists for this order!");
             }
         }
@@ -94,7 +94,7 @@ public class BillService {
 
         boolean hasBill = false;
         for (Bill bill : currentRepo().findAll()) {
-            if (bill.getOrderId().equals(orderId)) {
+            if (orderId.equals(bill.getOrderId())) {
                 hasBill = true;
                 break;
             }
@@ -115,6 +115,11 @@ public class BillService {
     public List<Bill> getAllBills(){
         return currentRepo().findAll();
     }
+
+    public Bill saveDirect(Bill bill) {
+        return currentRepo().save(bill);
+    }
+
 
     public Bill deleteBill(String billId){
         Bill bill = currentRepo().findById(billId);

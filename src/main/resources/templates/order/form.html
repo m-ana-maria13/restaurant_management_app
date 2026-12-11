@@ -142,8 +142,7 @@
                     <option value="">-- Choose staff --</option>
                     <option th:each="st : ${staffList}"
                             th:value="${st.id}"
-                            th:text="${st.name + ' (' + st.status + ')'}"
-                            th:data-status="${st.status}">
+                            th:text="${st.name + ' (' + st.class.simpleName + ')'}">
                     </option>
                 </select>
             </td>
@@ -154,7 +153,7 @@
         </tbody>
     </table>
 
-    <!-- Eroare roșie instantă la selectarea unui staff BUSY sau duplicat -->
+    <!-- Eroare roșie instantă la selectarea unui staff duplicat sau lipsă -->
     <div id="staffInstantError"
          style="display: none; color: #842029; background: #f8d7da; padding: 10px; border-radius: 4px; margin-top: 10px;">
     </div>
@@ -184,8 +183,7 @@
     <option value="">-- Choose staff --</option>
     <option th:each="st : ${staffList}"
             th:value="${st.id}"
-            th:text="${st.name + ' (' + st.status + ')'}"
-            th:data-status="${st.status}">
+            th:text="${st.name + ' (' + st.class.simpleName + ')'}">
     </option>
 </select>
 
@@ -280,6 +278,7 @@
             </td>
         `;
         tbody.appendChild(tr);
+        validateStaffSelection();
     }
 
     function removeStaffRow(btn) {
@@ -306,16 +305,17 @@
             if (!val) return;
 
             const chosenOption = sel.options[sel.selectedIndex];
-            const status = chosenOption.getAttribute("data-status");
             const label = chosenOption.text;
 
-            if (status === "BUSY") {
-                errors.push(`Staff member ${label} is already BUSY and cannot be assigned!`);
-            } else if (selectedIds.includes(val)) {
+            if (selectedIds.includes(val)) {
                 errors.push(`Cannot assign the same staff member (${label}) twice!`);
             }
             selectedIds.push(val);
         });
+
+        if (selectedIds.length === 0) {
+            errors.push("At least one staff member must be assigned to the order!");
+        }
 
         if (errors.length > 0) {
             errorBox.innerHTML = errors.join("<br>");
