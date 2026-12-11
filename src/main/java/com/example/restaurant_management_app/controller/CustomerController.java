@@ -2,6 +2,7 @@ package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Customer;
+import com.example.restaurant_management_app.model.Order;
 import com.example.restaurant_management_app.service.CustomerService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/customer")
@@ -77,7 +80,10 @@ public class CustomerController {
     @GetMapping("/details/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Customer customer = customerService.getCustomerById(id);
+        List<Order> customerOrders = customer.getOrders();
+
         model.addAttribute("customer", customer);
+        model.addAttribute("orders", customerOrders);
         return "customer/details";
     }
 

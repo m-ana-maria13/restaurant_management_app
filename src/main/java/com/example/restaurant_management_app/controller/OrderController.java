@@ -1,10 +1,8 @@
 package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.exception.BusinessValidationException;
-import com.example.restaurant_management_app.model.Order;
-import com.example.restaurant_management_app.model.OrderAssignment;
-import com.example.restaurant_management_app.model.OrderLine;
-import com.example.restaurant_management_app.model.Staff;
+import com.example.restaurant_management_app.model.*;
+import com.example.restaurant_management_app.service.CustomerService;
 import com.example.restaurant_management_app.service.MenuItemService;
 import com.example.restaurant_management_app.service.OrderService;
 import com.example.restaurant_management_app.service.StaffService;
@@ -25,12 +23,15 @@ public class OrderController {
     public final OrderService orderService;
     public final MenuItemService menuItemService;
     public final StaffService staffService;
+    public final CustomerService customerService;
+
 
     @Autowired
-    public OrderController(OrderService service, MenuItemService menuItemService, StaffService staffService) {
+    public OrderController(OrderService service, MenuItemService menuItemService, StaffService staffService, CustomerService customerService) {
         this.orderService = service;
         this.menuItemService = menuItemService;
         this.staffService = staffService;
+        this.customerService = customerService;
     }
 
     @GetMapping
@@ -139,7 +140,10 @@ public class OrderController {
     @GetMapping("/details/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Order order = orderService.getOrderById(id);
+        Customer customer = customerService.getCustomerById(order.getCustomerId());
+
         model.addAttribute("order", order);
+        model.addAttribute("customerName", customer != null ? customer.getName() : "UNKNOWN");
         model.addAttribute("newOrderLine", new OrderLine());
         model.addAttribute("menuItems", menuItemService.getAll());
         return "order/details";

@@ -3,19 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <title>Server Details</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <h1>Server Details</h1>
 
-<p>ID: <span th:text="${server.id}"></span></p>
-
-<p>Name: <span th:text="${server.name}"></span></p>
-
-<p>Designation: <span th:text="${server.designation}"></span></p>
-
-<p>Status: <span th:text="${server.status}"></span></p>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Designation</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td th:text="${server.id}"></td>
+        <td th:text="${server.name}"></td>
+        <td th:text="${server.designation}"></td>
+        <td th:text="${server.status}"></td>
+    </tr>
+    </tbody>
+</table>
 
 <a th:href="@{/server}">Back to list</a>
 

@@ -3,19 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <title>Bill Details</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <h1>Bill Details</h1>
 
-<p>ID: <span th:text="${bill.id}"></span></p>
-
-<p>Order ID: <span th:text="${bill.orderId}"></span></p>
-
-<p>Total amount: <span th:text="${bill.totalAmount}"></span></p>
-
-<p>Status: <span th:text="${billStatus}"></span></p>
+<table>
+    <thead>
+    <tr>
+        <th>Bill ID</th>
+        <th>Order ID</th>
+        <th>Take Away</th>
+        <th>Total Amount</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td th:text="${bill.id}"></td>
+        <td th:text="${bill.orderId}"></td>
+        <td th:text="${order != null ? (order.takeAway ? 'Yes' : 'No') : 'UNKNOWN'}"></td>
+        <td th:text="${bill.totalAmount}"></td>
+        <td th:text="${billStatus}"></td>
+    </tr>
+    </tbody>
+</table>
 
 <a th:href="@{/bill}">Back to list</a>
 

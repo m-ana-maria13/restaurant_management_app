@@ -1,20 +1,46 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Menu Item Details</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <h1>Menu Item Details</h1>
 
-<p>ID: <span th:text="${menuItem.id}"></span></p>
-
-<p>Name: <span th:text="${menuItem.name}"></span></p>
-
-<p>Price: <span th:text="${menuItem.price}"></span></p>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td th:text="${menuItem.id}"></td>
+        <td th:text="${menuItem.name}"></td>
+        <td th:text="${menuItem.price}"></td>
+    </tr>
+    </tbody>
+</table>
 
 <a th:href="@{/menuItem}">Back to list</a>
 
