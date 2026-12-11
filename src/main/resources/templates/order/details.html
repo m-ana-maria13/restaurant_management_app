@@ -1,22 +1,50 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Order Details</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <h1>Order Details</h1>
 
-<p>ID: <span th:text="${order.id}"></span></p>
-
-<p>Customer ID: <span th:text="${order.customerId}"></span></p>
-
-<p>Table ID: <span th:text="${order.tableId}"></span></p>
-
-<p>Take Away: <span th:text="${order.takeAway}"></span></p>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Customer ID</th>
+        <th>Customer Name</th>
+        <th>Table ID</th>
+        <th>Take Away</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td th:text="${order.id}"></td>
+        <td th:text="${order.customerId}"></td>
+        <td th:text="${customerName}"></td>
+        <td th:text="${order.tableId}"></td>
+        <td th:text="${order.takeAway ? 'Yes' : 'No'}"></td>
+    </tr>
+    </tbody>
+</table>
 
 <a th:href="@{/order}">Back to list</a>
 

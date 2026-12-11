@@ -3,19 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <title>Chef Details</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <h1>Chef Details</h1>
 
-<p>ID: <span th:text="${chef.id}"></span></p>
-
-<p>Name: <span th:text="${chef.name}"></span></p>
-
-<p>Specialization: <span th:text="${chef.specialization}"></span></p>
-
-<p>Status: <span th:text="${chef.status}"></span></p>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Specialization</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td th:text="${chef.id}"></td>
+        <td th:text="${chef.name}"></td>
+        <td th:text="${chef.specialization}"></td>
+        <td th:text="${chef.status}"></td>
+    </tr>
+    </tbody>
+</table>
 
 <a th:href="@{/chef}">Back to list</a>
 

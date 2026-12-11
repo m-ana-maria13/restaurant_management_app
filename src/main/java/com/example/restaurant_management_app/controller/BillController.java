@@ -92,6 +92,7 @@ public class BillController {
 
         model.addAttribute("bill", bill);
         model.addAttribute("billStatus", order != null ? order.getStatus().name() : "UNKNOWN");
+        model.addAttribute("order", order);
 
         return "bill/details";
     }

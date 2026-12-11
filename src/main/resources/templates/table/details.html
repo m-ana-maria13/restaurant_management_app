@@ -1,33 +1,62 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Table Details</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 15px;
+            margin-bottom: 25px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <h1>Table Details</h1>
 
-<p>ID: <span th:text="${table.id}"></span></p>
-
-<p>Number of People: <span th:text="${table.numberPeople}"></span></p>
-
-<p>Occupied Status: <span th:text="${table.occupiedStatus}"></span></p>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Number of People</th>
+        <th>Occupied Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td th:text="${table.id}"></td>
+        <td th:text="${table.numberPeople}"></td>
+        <td th:text="${table.occupiedStatus}"></td>
+    </tr>
+    </tbody>
+</table>
 
 <h3>Orders</h3>
 
-<table border="1" cellpadding="8" cellspacing="0">
+<table>
     <thead>
     <tr>
         <th>Order ID</th>
+        <th>Status</th>
+        <th>Take Away</th>
     </tr>
     </thead>
-
     <tbody>
-    <tr th:each="order : ${table.orders}">
+    <tr th:each="order : ${orders}">
         <td th:text="${order.id}"></td>
+        <td th:text="${order.status}"></td>
+        <td th:text="${order.takeAway ? 'Yes' : 'No'}"></td>
     </tr>
     </tbody>
 </table>

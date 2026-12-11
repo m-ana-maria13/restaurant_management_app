@@ -1,6 +1,7 @@
 package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.exception.BusinessValidationException;
+import com.example.restaurant_management_app.model.Order;
 import com.example.restaurant_management_app.model.Table;
 import com.example.restaurant_management_app.service.TableService;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 @RequestMapping("/table")
@@ -75,7 +77,9 @@ public class TableController {
     @GetMapping("/details/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Table table = tableService.getTableById(id);
+        List<Order> tableOrders = table.getOrders();
         model.addAttribute("table", table);
+        model.addAttribute("orders", tableOrders);
         return "table/details";
     }
 
