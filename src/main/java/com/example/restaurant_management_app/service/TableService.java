@@ -92,18 +92,30 @@ public class TableService {
         return table;
     }
 
-    public Table deleteTable(String tableId){
-        Table table = existingTable(tableId);
-
-        if (table.getOccupiedStatus() == Table.Status.OCCUPIED) {
-            throw new BusinessValidationException("Cannot delete an occupied table!");
+    public Table deleteTable(String tableId) {
+        Table table = currentRepo().findById(tableId);
+        if (table == null) {
+            throw new BusinessValidationException("Table not found!");
         }
 
-        if (table.getOccupiedStatus() == Table.Status.FREE) {
-            for (Order order : orderService.getAllOrders()) {
-                if (table.getId().equals(order.getTableId()) && order.getStatus() != Order.Status.CLOSED) {
-                    throw new BusinessValidationException("occupiedStatus", "Cannot set table to FREE while it has an open order!");
-                }
+        if (table.getOccupiedStatus() == Table.Status.OCCUPIED) {
+            throw new BusinessValidationException("Cannot delete table because it is currently OCCUPIED!");
+        }
+
+        List<Order> allOrders = orderService.getAllOrders();
+
+        // 1. Blocăm ștergerea dacă există cel puțin o comandă OPEN pe această masă
+        for (Order order : allOrders) {
+            if (tableId.equals(order.getTableId()) && order.getStatus() == Order.Status.OPEN) {
+                throw new BusinessValidationException("Cannot delete table because it has an open order!");
+            }
+        }
+
+        // 2. Pentru comenzile CLOSED, punem tableId pe null înainte să ștergem masa
+        for (Order order : allOrders) {
+            if (tableId.equals(order.getTableId()) && order.getStatus() == Order.Status.CLOSED) {
+                order.setTableId(null);
+                orderService.saveDirect(order);
             }
         }
 

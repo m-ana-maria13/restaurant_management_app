@@ -81,21 +81,33 @@ public class CustomerService {
         return currentRepo().findAll();
     }
 
-    public Customer deleteCustomer(String customerId){
-       Customer customer = currentRepo().findById(customerId);
-        if(customer == null)
+    public Customer deleteCustomer(String customerId) {
+        Customer customer = currentRepo().findById(customerId);
+        if (customer == null) {
             throw new BusinessValidationException("Customer not found!");
+        }
 
+        List<Order> allOrders = orderService.getAllOrders();
 
-        for (Order order : orderService.getAllOrders()) {
+        // 1. Blocăm ștergerea dacă există cel puțin o comandă OPEN
+        for (Order order : allOrders) {
             if (customerId.equals(order.getCustomerId()) && order.getStatus() == Order.Status.OPEN) {
                 throw new BusinessValidationException("Cannot delete customer because they have an open order!");
             }
         }
 
-       currentRepo().delete(customer);
+        // 2. Pentru comenzile CLOSED, punem customerId pe null înainte să ștergem clientul
+        for (Order order : allOrders) {
+            if (customerId.equals(order.getCustomerId()) && order.getStatus() == Order.Status.CLOSED) {
+                order.setCustomerId(null);
+                orderService.saveDirect(order);
+            }
+        }
+
+        currentRepo().delete(customer);
         return customer;
     }
+
 
     public Customer update(Customer customer){
         Customer existingCustomer = currentRepo().findById(customer.getId());

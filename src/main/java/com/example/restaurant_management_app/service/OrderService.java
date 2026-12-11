@@ -211,6 +211,11 @@ public class OrderService {
         return currentRepo().findAll();
     }
 
+    public Order saveDirect(Order order) {
+        return currentRepo().save(order);
+    }
+
+
     public Order deleteOrder(String orderId) {
         Order order = currentRepo().findById(orderId);
         if (order == null) {

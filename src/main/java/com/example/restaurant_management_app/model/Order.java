@@ -21,7 +21,7 @@ public class Order {
         @Id
         private String id;
 
-        @NotBlank(message = "Must enter the id of the customer!")
+
         private String customerId;
 
         @ManyToOne
