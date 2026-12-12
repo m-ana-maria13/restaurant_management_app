@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class MenuItemService {
@@ -22,9 +23,9 @@ public class MenuItemService {
     private final OrderService orderService;
 
     public MenuItemService(StorageModeService storageModeService,
-                        @Qualifier("mysqlMenuRepo") IRepository<MenuItem> mysqlRepo,
-                        @Qualifier("fileMenuRepo") IRepository<MenuItem> fileRepo,
-                        @Qualifier("memoryMenuRepo") IRepository<MenuItem> memoryRepo,
+                           @Qualifier("mysqlMenuRepo") IRepository<MenuItem> mysqlRepo,
+                           @Qualifier("fileMenuRepo") IRepository<MenuItem> fileRepo,
+                           @Qualifier("memoryMenuRepo") IRepository<MenuItem> memoryRepo,
                            OrderService orderService) {
         this.storageModeService = storageModeService;
         this.mysqlRepo = mysqlRepo;
@@ -34,14 +35,15 @@ public class MenuItemService {
     }
 
     private IRepository<MenuItem> currentRepo() {
-        return switch (storageModeService.getCurrentMode()) {
+        String mode = Objects.requireNonNullElse(storageModeService.getCurrentMode(), "mysql");
+        return switch (mode) {
             case "memory" -> memoryRepo;
             case "file" -> fileRepo;
             default -> mysqlRepo;
         };
     }
-    
-    public List<MenuItem> getAll(){
+
+    public List<MenuItem> getAll() {
         return currentRepo().findAll();
     }
 
@@ -57,13 +59,17 @@ public class MenuItemService {
             throw new BusinessValidationException("Menu item not found!");
         }
 
+        if (Double.compare(item.getPrice(), newPrice) != 0 && isUsedInOpenOrder(id)) {
+            throw new BusinessValidationException("price", "Cannot change the price of a menu item used in an open order!");
+        }
+
         item.setPrice(newPrice);
 
         return currentRepo().save(item);
     }
 
 
-    public MenuItem addNewMenuItem( String name, double price) {
+    public MenuItem addNewMenuItem(String name, double price) {
 
         validateName(name);
         validatePrice(price);
@@ -90,9 +96,9 @@ public class MenuItemService {
         }
     }
 
-    public MenuItem deleteMenuItem(String menuItemId){
-       MenuItem menuItem = currentRepo().findById(menuItemId);
-        if(menuItem == null)
+    public MenuItem deleteMenuItem(String menuItemId) {
+        MenuItem menuItem = currentRepo().findById(menuItemId);
+        if (menuItem == null)
             throw new BusinessValidationException("Menu item not found!");
 
         for (Order order : orderService.getAllOrders()) {
@@ -104,18 +110,26 @@ public class MenuItemService {
                 }
             }
         }
-       currentRepo().delete(menuItem);
+        currentRepo().delete(menuItem);
         return menuItem;
     }
 
-    public MenuItem update(MenuItem menuItem){
+    public MenuItem update(MenuItem menuItem) {
         MenuItem existingItem = currentRepo().findById(menuItem.getId());
         if (existingItem == null) {
             throw new BusinessValidationException("Menu item not found!");
         }
 
+
         validateName(menuItem.getName());
         validatePrice(menuItem.getPrice());
+
+
+        if (Double.compare(existingItem.getPrice(), menuItem.getPrice()) != 0
+                && isUsedInOpenOrder(menuItem.getId())) {
+            throw new BusinessValidationException("price", "Cannot change the price of a menu item used in an open order!");
+        }
+
 
         for (MenuItem other : currentRepo().findAll()) {
             if (!other.getId().equals(menuItem.getId())
@@ -127,4 +141,17 @@ public class MenuItemService {
         return menuItem;
     }
 
+
+    private boolean isUsedInOpenOrder(String menuItemId) {
+        for (Order order : orderService.getAllOrders()) {
+            if (order.getOrderLines() != null && order.getStatus() == Order.Status.OPEN) {
+                for (OrderLine line : order.getOrderLines()) {
+                    if (menuItemId.equals(line.getMenuItemId())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
 }

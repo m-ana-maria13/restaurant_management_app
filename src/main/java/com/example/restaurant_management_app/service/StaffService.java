@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class StaffService {
@@ -42,7 +43,8 @@ public class StaffService {
     }
 
     private IRepository<Chef> currentChefRepo() {
-        return switch (storageModeService.getCurrentMode()) {
+        String mode = Objects.requireNonNullElse(storageModeService.getCurrentMode(), "mysql");
+        return switch (mode) {
             case "memory" -> memoryChefRepo;
             case "file" -> fileChefRepo;
             default -> mysqlChefRepo;
@@ -50,7 +52,8 @@ public class StaffService {
     }
 
     private IRepository<Server> currentServerRepo() {
-        return switch (storageModeService.getCurrentMode()) {
+        String mode = Objects.requireNonNullElse(storageModeService.getCurrentMode(), "mysql");
+        return switch (mode) {
             case "memory" -> memoryServerRepo;
             case "file" -> fileServerRepo;
             default -> mysqlServerRepo;
@@ -86,9 +89,7 @@ public class StaffService {
     }
 
     public boolean delete(Staff staff) {
-        if (staff == null) {
-            throw new BusinessValidationException("Staff member not found!");
-        }
+
         Staff existing = existingStaff(staff.getId());
 
         if (existing.getStatus() == Staff.Status.BUSY) {
@@ -105,10 +106,10 @@ public class StaffService {
             }
         }
 
-        if (staff instanceof Chef) {
-            return currentChefRepo().delete((Chef) staff);
-        } else if (staff instanceof Server) {
-            return currentServerRepo().delete((Server) staff);
+        if (existing instanceof Chef) {
+            return currentChefRepo().delete((Chef) existing);
+        } else if (existing instanceof Server) {
+            return currentServerRepo().delete((Server) existing);
         }
         return false;
     }
