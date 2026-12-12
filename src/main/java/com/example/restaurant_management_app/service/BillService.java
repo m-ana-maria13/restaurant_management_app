@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class BillService {
@@ -22,21 +23,20 @@ public class BillService {
     private final CustomerService customerService;
 
 
-
     public BillService(StorageModeService storageModeService,
                        @Qualifier("mysqlBillRepo") IRepository<Bill> mysqlRepo,
                        @Qualifier("fileBillRepo") IRepository<Bill> fileRepo,
                        @Qualifier("memoryBillRepo") IRepository<Bill> memoryRepo,
                        OrderService orderService,
                        MenuItemService menuItemService,
-                       CustomerService customerService){
+                       CustomerService customerService) {
         this.storageModeService = storageModeService;
         this.mysqlRepo = mysqlRepo;
         this.fileRepo = fileRepo;
         this.memoryRepo = memoryRepo;
-        this.orderService=orderService;
-        this.menuItemService=menuItemService;
-        this.customerService=customerService;
+        this.orderService = orderService;
+        this.menuItemService = menuItemService;
+        this.customerService = customerService;
 
     }
 
@@ -49,9 +49,9 @@ public class BillService {
     }
 
 
-    public Bill generateBill(String orderId){
-        Order order=orderService.getOrderById(orderId);
-        if(order==null){
+    public Bill generateBill(String orderId) {
+        Order order = orderService.getOrderById(orderId);
+        if (order == null) {
             throw new BusinessValidationException("orderId", "Order not found!");
         }
 
@@ -60,7 +60,7 @@ public class BillService {
         }
 
         for (Bill existing : currentRepo().findAll()) {
-            if (existing.getOrderId().equals(orderId)) {
+            if (orderId != null && orderId.equals(existing.getOrderId())) {
                 throw new BusinessValidationException("orderId", "A bill already exists for this order!");
             }
         }
@@ -70,17 +70,16 @@ public class BillService {
         }
 
         double total = calculateTotal(order);
-        Bill bill= new Bill(orderId,total);
+        Bill bill = new Bill(orderId, total);
 
         return currentRepo().save(bill);
     }
 
 
+    public Order payBill(String orderId) {
+        Order order = orderService.getOrderById(orderId);
 
-    public Order payBill(String orderId){
-        Order order=orderService.getOrderById(orderId);
-
-        if(order==null){
+        if (order == null) {
             throw new BusinessValidationException("orderId", "Order not found!");
         }
 
@@ -94,7 +93,7 @@ public class BillService {
 
         boolean hasBill = false;
         for (Bill bill : currentRepo().findAll()) {
-            if (bill.getOrderId().equals(orderId)) {
+            if (orderId.equals(bill.getOrderId())) {
                 hasBill = true;
                 break;
             }
@@ -103,20 +102,24 @@ public class BillService {
             throw new BusinessValidationException("orderId", "Cannot pay an order without a generated bill!");
         }
 
-       return orderService.closeOrder(orderId);
+        return orderService.closeOrder(orderId);
         // cand platesc sa se inchide order
     }
 
 
-    public Bill getBillById(String id){
+    public Bill getBillById(String id) {
         return currentRepo().findById(id);
     }
 
-    public List<Bill> getAllBills(){
+    public List<Bill> getAllBills() {
         return currentRepo().findAll();
     }
 
-    public Bill deleteBill(String billId){
+    public Bill saveDirect(Bill bill) {
+        return currentRepo().save(bill);
+    }
+
+    public Bill deleteBill(String billId) {
         Bill bill = currentRepo().findById(billId);
         if (bill == null) {
             throw new BusinessValidationException("Bill not found!");
@@ -131,14 +134,23 @@ public class BillService {
         return bill;
     }
 
-    public Bill update(Bill bill){
+    public Bill update(Bill bill) {
 
         Bill existingBill = currentRepo().findById(bill.getId());
         if (existingBill == null) {
             throw new BusinessValidationException("Bill not found!");
         }
 
-        Order orderVerify= orderService.getOrderById(bill.getOrderId());
+        Order currentOrder = orderService.getOrderById(existingBill.getOrderId());
+
+        boolean isBillClosed = (currentOrder == null)
+                || (currentOrder.getStatus() == Order.Status.CLOSED);
+
+        if (isBillClosed) {
+            throw new BusinessValidationException("orderId", "This bill is already paid/closed and cannot be assigned to another order!");
+        }
+
+        Order orderVerify = orderService.getOrderById(bill.getOrderId());
 
         if (orderVerify == null) {
             throw new BusinessValidationException("orderId", "Order not found!");
@@ -148,11 +160,11 @@ public class BillService {
             throw new BusinessValidationException("orderId", "Cannot assign bill to an empty order!");
         }
 
-        if(orderVerify.getStatus() == Order.Status.CLOSED){
-            throw new BusinessValidationException("orderId", "Cannot assign bill to a closed Order!");
+        if (orderVerify.getStatus() == Order.Status.CLOSED) {
+            throw new BusinessValidationException("orderId", "Cannot assign bill to a closed order!");
         }
 
-        for(Bill oneBill : currentRepo().findAll()){
+        for (Bill oneBill : currentRepo().findAll()) {
             if (!oneBill.getId().equals(bill.getId()) && oneBill.getOrderId().equals(bill.getOrderId())) {
                 throw new BusinessValidationException("orderId", "This order is already assigned to another bill!");
             }
@@ -164,24 +176,25 @@ public class BillService {
         return bill;
     }
 
-    private double calculateTotal(Order order){
-        double subtotal=0.0;
-        if(order.getOrderLines() != null){
-            for(OrderLine line : order.getOrderLines()){
-                MenuItem item= menuItemService.getById(line.getMenuItemId());
-                if(item != null){
-                    subtotal += (item.getPrice()*line.getQuantity());
+
+    private double calculateTotal (Order order){
+        double subtotal = 0.0;
+        if (order.getOrderLines() != null) {
+            for (OrderLine line : order.getOrderLines()) {
+                MenuItem item = menuItemService.getById(line.getMenuItemId());
+                if (item != null) {
+                    subtotal += (item.getPrice() * line.getQuantity());
                 }
             }
         }
-        double discount=0.0;
-        if(order.getCustomerId() != null){
-            Customer customer= customerService.getCustomerById(order.getCustomerId());
-            if ( customer!=null && customer.getDiscount()>0){
-                discount= customer.getDiscount();
+        double discount = 0.0;
+        if (order.getCustomerId() != null) {
+            Customer customer = customerService.getCustomerById(order.getCustomerId());
+            if (customer != null && customer.getDiscount() > 0) {
+                discount = customer.getDiscount();
             }
         }
 
-        return  subtotal-((discount/100)*subtotal);
+        return subtotal - ((discount / 100) * subtotal);
     }
 }

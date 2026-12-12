@@ -106,16 +106,16 @@ public class MemoryDataInitializer implements CommandLineRunner {
         new ArrayList<>(Arrays.asList(m1, m2, m3, m4, m5, m6, m7, m8, m9, m10)).forEach(menuRepository::save);
 
         // CUSTOMERS
-        Customer cu1 = new Customer("George Enescu", new ArrayList<>(), 10.0);
-        Customer cu2 = new Customer("Simona Halep", new ArrayList<>(), 20.0);
-        Customer cu3 = new Customer("David Popovici", new ArrayList<>(), 10.0);
-        Customer cu4 = new Customer("Irina Rimes", new ArrayList<>(), 0.0);
-        Customer cu5 = new Customer("Tudor Chirila", new ArrayList<>(), 0.0);
+        Customer cu1 = new Customer("George Pop", new ArrayList<>(), 10.0);
+        Customer cu2 = new Customer("Simona Ster", new ArrayList<>(), 20.0);
+        Customer cu3 = new Customer("David Pop", new ArrayList<>(), 10.0);
+        Customer cu4 = new Customer("Irina Ionesc", new ArrayList<>(), 0.0);
+        Customer cu5 = new Customer("Tudor Lup", new ArrayList<>(), 0.0);
         Customer cu6 = new Customer("Cristina Neagu", new ArrayList<>(), 10.0);
-        Customer cu7 = new Customer("Mircea Cartarescu", new ArrayList<>(), 0.0);
+        Customer cu7 = new Customer("Mirel Cartarescu", new ArrayList<>(), 0.0);
         Customer cu8 = new Customer("Inna Apostoleanu", new ArrayList<>(), 20.0);
         Customer cu9 = new Customer("Horia Tecau", new ArrayList<>(), 0.0);
-        Customer cu10 = new Customer("Andra Maruta", new ArrayList<>(), 25.0);
+        Customer cu10 = new Customer("Andra Anghel", new ArrayList<>(), 25.0);
 
         // ORDERS
         Order o1 = new Order(cu1.getId(), t1.getId(), false);

@@ -14,20 +14,10 @@
   "id" : "15",
   "status" : "BUSY"
 }, {
-  "name" : "Charlotte Thomas",
-  "designation" : "Waiter",
-  "id" : "16",
-  "status" : "FREE"
-}, {
   "name" : "Amelia Jackson",
   "designation" : "Junior Server",
   "id" : "17",
   "status" : "BUSY"
-}, {
-  "name" : "Evelyn Martin",
-  "designation" : "Head Waiter",
-  "id" : "18",
-  "status" : "FREE"
 }, {
   "name" : "Harper Thompson",
   "designation" : "Waiter",
@@ -48,4 +38,14 @@
   "designation" : "Head Waiter",
   "id" : "13",
   "status" : "BUSY"
+}, {
+  "name" : "Evelyn Martin",
+  "designation" : "Head Waiter",
+  "id" : "18",
+  "status" : "FREE"
+}, {
+  "name" : "Charlotte Thomas",
+  "designation" : "Waiter",
+  "id" : "16",
+  "status" : "FREE"
 } ]

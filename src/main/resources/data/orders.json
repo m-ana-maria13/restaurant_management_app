@@ -21,72 +21,6 @@
   } ],
   "status" : "CLOSED"
 }, {
-  "customerId" : "4",
-  "tableId" : "5",
-  "takeAway" : false,
-  "assignments" : [ {
-    "orderId" : "6",
-    "staffId" : "16",
-    "id" : "6"
-  } ],
-  "id" : "6",
-  "orderLines" : [ {
-    "menuItemId" : "3",
-    "quantity" : 2.0,
-    "orderId" : "6",
-    "id" : "11"
-  }, {
-    "menuItemId" : "6",
-    "quantity" : 1.0,
-    "orderId" : "6",
-    "id" : "12"
-  } ],
-  "status" : "OPEN"
-}, {
-  "customerId" : "5",
-  "tableId" : "6",
-  "takeAway" : false,
-  "assignments" : [ {
-    "orderId" : "7",
-    "staffId" : "17",
-    "id" : "7"
-  } ],
-  "id" : "7",
-  "orderLines" : [ {
-    "menuItemId" : "10",
-    "quantity" : 1.0,
-    "orderId" : "7",
-    "id" : "13"
-  }, {
-    "menuItemId" : "8",
-    "quantity" : 3.0,
-    "orderId" : "7",
-    "id" : "14"
-  } ],
-  "status" : "CLOSED"
-}, {
-  "customerId" : "6",
-  "tableId" : null,
-  "takeAway" : true,
-  "assignments" : [ {
-    "orderId" : "8",
-    "staffId" : "18",
-    "id" : "8"
-  } ],
-  "id" : "8",
-  "orderLines" : [ {
-    "menuItemId" : "9",
-    "quantity" : 2.0,
-    "orderId" : "8",
-    "id" : "15"
-  }, {
-    "menuItemId" : "5",
-    "quantity" : 1.0,
-    "orderId" : "8",
-    "id" : "16"
-  } ],
-  "status" : "OPEN"
-}, {
   "customerId" : "7",
   "tableId" : "7",
   "takeAway" : false,
@@ -245,6 +179,57 @@
     "quantity" : 1.0,
     "orderId" : "87657",
     "id" : "45391"
+  } ],
+  "status" : "OPEN"
+}, {
+  "customerId" : "4",
+  "tableId" : "4",
+  "takeAway" : false,
+  "assignments" : [ {
+    "orderId" : "39248",
+    "staffId" : "7",
+    "id" : "93830"
+  } ],
+  "id" : "39248",
+  "orderLines" : [ {
+    "menuItemId" : "10",
+    "quantity" : 1.0,
+    "orderId" : "39248",
+    "id" : "67795"
+  } ],
+  "status" : "OPEN"
+}, {
+  "customerId" : "6",
+  "tableId" : null,
+  "takeAway" : true,
+  "assignments" : [ {
+    "orderId" : "30280",
+    "staffId" : "17",
+    "id" : "77144"
+  } ],
+  "id" : "30280",
+  "orderLines" : [ {
+    "menuItemId" : "9",
+    "quantity" : 1.0,
+    "orderId" : "30280",
+    "id" : "6427"
+  } ],
+  "status" : "OPEN"
+}, {
+  "customerId" : "3",
+  "tableId" : null,
+  "takeAway" : true,
+  "assignments" : [ {
+    "orderId" : "98708",
+    "staffId" : "19",
+    "id" : "46136"
+  } ],
+  "id" : "98708",
+  "orderLines" : [ {
+    "menuItemId" : "8",
+    "quantity" : 1.0,
+    "orderId" : "98708",
+    "id" : "29060"
   } ],
   "status" : "OPEN"
 } ]

@@ -25,15 +25,15 @@ public class Bill {
 
     private double totalAmount;
 
-    public Bill( String orderId, double totalAmount) {
-      //  this.id = String.valueOf(counter);
-       // counter++;
+    public Bill(String orderId, double totalAmount) {
+        //  this.id = String.valueOf(counter);
+        // counter++;
         this.id = String.valueOf(new Random().nextInt(100000) + 1);
         this.orderId = orderId;
         this.totalAmount = totalAmount;
     }
 
-    public Bill(){}
+    public Bill() {}
 
 
     public String getId() {

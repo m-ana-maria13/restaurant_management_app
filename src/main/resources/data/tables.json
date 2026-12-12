@@ -1,219 +1,41 @@
 [ {
-  "orders" : [ {
-    "customerId" : "1",
-    "tableId" : "2",
-    "takeAway" : false,
-    "assignments" : [ {
-      "orderId" : "2",
-      "staffId" : "12",
-      "id" : "2"
-    } ],
-    "id" : "2",
-    "orderLines" : [ {
-      "menuItemId" : "3",
-      "quantity" : 2.0,
-      "id" : "3"
-    }, {
-      "menuItemId" : "4",
-      "quantity" : 1.0,
-      "id" : "4"
-    } ],
-    "status" : "OPEN"
-  } ],
   "numberPeople" : 2,
   "id" : "2",
   "occupiedStatus" : "OCCUPIED"
 }, {
-  "orders" : [ {
-    "customerId" : "4",
-    "tableId" : "4",
-    "takeAway" : false,
-    "assignments" : [ {
-      "orderId" : "5",
-      "staffId" : "15",
-      "id" : "5"
-    } ],
-    "id" : "5",
-    "orderLines" : [ {
-      "menuItemId" : "9",
-      "quantity" : 1.0,
-      "id" : "9"
-    }, {
-      "menuItemId" : "10",
-      "quantity" : 2.0,
-      "id" : "10"
-    } ],
-    "status" : "CLOSED"
-  } ],
-  "numberPeople" : 4,
-  "id" : "4",
-  "occupiedStatus" : "FREE"
-}, {
-  "orders" : [ {
-    "customerId" : "4",
-    "tableId" : "5",
-    "takeAway" : false,
-    "assignments" : [ {
-      "orderId" : "6",
-      "staffId" : "16",
-      "id" : "6"
-    } ],
-    "id" : "6",
-    "orderLines" : [ {
-      "menuItemId" : "3",
-      "quantity" : 2.0,
-      "id" : "11"
-    }, {
-      "menuItemId" : "6",
-      "quantity" : 1.0,
-      "id" : "12"
-    } ],
-    "status" : "OPEN"
-  } ],
-  "numberPeople" : 2,
-  "id" : "5",
-  "occupiedStatus" : "OCCUPIED"
-}, {
-  "orders" : [ {
-    "customerId" : "5",
-    "tableId" : "6",
-    "takeAway" : false,
-    "assignments" : [ {
-      "orderId" : "7",
-      "staffId" : "17",
-      "id" : "7"
-    } ],
-    "id" : "7",
-    "orderLines" : [ {
-      "menuItemId" : "10",
-      "quantity" : 1.0,
-      "id" : "13"
-    }, {
-      "menuItemId" : "8",
-      "quantity" : 3.0,
-      "id" : "14"
-    } ],
-    "status" : "CLOSED"
-  } ],
   "numberPeople" : 8,
   "id" : "6",
   "occupiedStatus" : "FREE"
 }, {
-  "orders" : [ {
-    "customerId" : "7",
-    "tableId" : "7",
-    "takeAway" : false,
-    "assignments" : [ {
-      "orderId" : "9",
-      "staffId" : "19",
-      "id" : "9"
-    } ],
-    "id" : "9",
-    "orderLines" : [ {
-      "menuItemId" : "1",
-      "quantity" : 1.0,
-      "id" : "17"
-    }, {
-      "menuItemId" : "5",
-      "quantity" : 2.0,
-      "id" : "18"
-    } ],
-    "status" : "CLOSED"
-  } ],
   "numberPeople" : 3,
   "id" : "7",
   "occupiedStatus" : "FREE"
 }, {
-  "orders" : [ {
-    "customerId" : "8",
-    "tableId" : "8",
-    "takeAway" : false,
-    "assignments" : [ {
-      "orderId" : "10",
-      "staffId" : "20",
-      "id" : "10"
-    } ],
-    "id" : "10",
-    "orderLines" : [ {
-      "menuItemId" : "7",
-      "quantity" : 2.0,
-      "id" : "19"
-    }, {
-      "menuItemId" : "4",
-      "quantity" : 1.0,
-      "id" : "20"
-    } ],
-    "status" : "OPEN"
-  } ],
   "numberPeople" : 5,
   "id" : "8",
   "occupiedStatus" : "OCCUPIED"
 }, {
-  "orders" : [ ],
   "numberPeople" : 4,
   "id" : "9",
   "occupiedStatus" : "FREE"
 }, {
-  "orders" : [ ],
   "numberPeople" : 6,
   "id" : "10",
   "occupiedStatus" : "FREE"
 }, {
-  "orders" : [ {
-    "customerId" : "1",
-    "tableId" : "1",
-    "takeAway" : false,
-    "assignments" : [ {
-      "orderId" : "1",
-      "staffId" : "11",
-      "id" : "1"
-    } ],
-    "id" : "1",
-    "orderLines" : [ {
-      "menuItemId" : "1",
-      "quantity" : 2.0,
-      "id" : "1"
-    }, {
-      "menuItemId" : "2",
-      "quantity" : 1.0,
-      "id" : "2"
-    } ],
-    "status" : "CLOSED"
-  }, {
-    "customerId" : "9",
-    "tableId" : "1",
-    "takeAway" : false,
-    "assignments" : [ ],
-    "id" : "91141",
-    "orderLines" : [ ],
-    "status" : "OPEN"
-  } ],
   "numberPeople" : 4,
   "id" : "1",
   "occupiedStatus" : "OCCUPIED"
 }, {
-  "orders" : [ {
-    "customerId" : "3",
-    "tableId" : "3",
-    "takeAway" : false,
-    "assignments" : [ {
-      "orderId" : "4",
-      "staffId" : "14",
-      "id" : "4"
-    } ],
-    "id" : "4",
-    "orderLines" : [ {
-      "menuItemId" : "7",
-      "quantity" : 2.0,
-      "id" : "7"
-    }, {
-      "menuItemId" : "8",
-      "quantity" : 2.0,
-      "id" : "8"
-    } ],
-    "status" : "OPEN"
-  } ],
   "numberPeople" : 6,
   "id" : "3",
+  "occupiedStatus" : "FREE"
+}, {
+  "numberPeople" : 4,
+  "id" : "4",
+  "occupiedStatus" : "OCCUPIED"
+}, {
+  "numberPeople" : 2,
+  "id" : "5",
   "occupiedStatus" : "FREE"
 } ]

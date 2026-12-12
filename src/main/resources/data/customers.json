@@ -1,19 +1,7 @@
 [ {
-  "discount" : 0.0,
-  "id" : "3",
-  "name" : "Alex Marin"
-}, {
-  "discount" : 15.0,
-  "id" : "4",
-  "name" : "Elena Dumitru"
-}, {
   "discount" : 20.0,
   "id" : "5",
   "name" : "David Radu"
-}, {
-  "discount" : 7.5,
-  "id" : "6",
-  "name" : "Ioana Stan"
 }, {
   "discount" : 0.0,
   "id" : "7",
@@ -38,4 +26,16 @@
   "discount" : 50.0,
   "id" : "48424",
   "name" : "Laura"
+}, {
+  "discount" : 15.0,
+  "id" : "4",
+  "name" : "Elena Dumitru"
+}, {
+  "discount" : 7.5,
+  "id" : "6",
+  "name" : "Ioana Stan"
+}, {
+  "discount" : 0.0,
+  "id" : "3",
+  "name" : "Alex Marin"
 } ]
