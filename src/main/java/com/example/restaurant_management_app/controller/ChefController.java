@@ -2,6 +2,7 @@ package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Chef;
+import com.example.restaurant_management_app.model.Staff;
 import com.example.restaurant_management_app.service.ChefService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,11 +23,11 @@ public class ChefController {
         this.chefService = chefService;
     }
 
-    @GetMapping
-    public String getAllChefs(Model model) {
-        model.addAttribute("chefs", chefService.getAll());
-        return "chef/index";
-    }
+//    @GetMapping
+//    public String getAllChefs(Model model) {
+//        model.addAttribute("chefs", chefService.getAll());
+//        return "chef/index";
+//    }
 
     @GetMapping("/new")
     public String showForm(Model model) {
@@ -113,5 +114,20 @@ public class ChefController {
             return "chef/form";
         }
         return "redirect:/chef";
+    }
+    @GetMapping
+    public String getAllChefs(@RequestParam(required = false) String name,
+                              @RequestParam(required = false) String specialization,
+                              @RequestParam(required = false) Staff.Status status,
+                              @RequestParam(defaultValue = "id") String sortBy,
+                              @RequestParam(defaultValue = "asc") String sortDir,
+                              Model model) {
+        model.addAttribute("chefs", chefService.getFilteredAndSortedChefs(name, specialization, status, sortBy, sortDir));
+        model.addAttribute("name", name);
+        model.addAttribute("specialization", specialization);
+        model.addAttribute("status", status);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        return "chef/index";
     }
 }

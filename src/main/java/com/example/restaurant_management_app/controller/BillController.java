@@ -28,19 +28,19 @@ public class BillController {
         this.billService = billService;
         this.orderService = orderService;
     }
-
-    @GetMapping
-    public String getAllBills(Model model) {
-        List<Bill> bills = billService.getAllBills();
-        Map<String, String> billStatuses = new HashMap<>();
-        for (Bill bill : bills) {
-            Order order = orderService.getOrderById(bill.getOrderId());
-            billStatuses.put(bill.getId(), order != null ? order.getStatus().name() : "CLOSED");
-        }
-        model.addAttribute("bills", bills);
-        model.addAttribute("billStatuses", billStatuses);
-        return "bill/index";
-    }
+//
+//    @GetMapping
+//    public String getAllBills(Model model) {
+//        List<Bill> bills = billService.getAllBills();
+//        Map<String, String> billStatuses = new HashMap<>();
+//        for (Bill bill : bills) {
+//            Order order = orderService.getOrderById(bill.getOrderId());
+//            billStatuses.put(bill.getId(), order != null ? order.getStatus().name() : "CLOSED");
+//        }
+//        model.addAttribute("bills", bills);
+//        model.addAttribute("billStatuses", billStatuses);
+//        return "bill/index";
+//    }
 
     @GetMapping("/new")
     public String showForm(Model model) {
@@ -138,5 +138,30 @@ public class BillController {
             redirectAttributes.addFlashAttribute("businessError", e.getMessage());
         }
         return "redirect:/bill";
+    }
+
+    @GetMapping
+    public String getAllBills(@RequestParam(required = false) String orderId,
+                              @RequestParam(required = false) Double minAmount,
+                              @RequestParam(required = false) Double maxAmount,
+                              @RequestParam(required = false) String status,
+                              @RequestParam(defaultValue = "id") String sortBy,
+                              @RequestParam(defaultValue = "asc") String sortDir,
+                              Model model) {
+        List<Bill> bills = billService.getFilteredAndSortedBills(orderId, minAmount, maxAmount, status, sortBy, sortDir);
+        Map<String, String> billStatuses = new HashMap<>();
+        for (Bill bill : bills) {
+            Order order = orderService.getOrderById(bill.getOrderId());
+            billStatuses.put(bill.getId(), order != null ? order.getStatus().name() : "CLOSED");
+        }
+        model.addAttribute("bills", bills);
+        model.addAttribute("billStatuses", billStatuses);
+        model.addAttribute("orderId", orderId);
+        model.addAttribute("minAmount", minAmount);
+        model.addAttribute("maxAmount", maxAmount);
+        model.addAttribute("status", status);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        return "bill/index";
     }
 }

@@ -18,18 +18,83 @@
     <a th:href="@{/bill/new}">Generate New Bill</a>
 </p>
 
+<!-- Zona de filtrare și sortare -->
+<form th:action="@{/bill}" method="get"
+      style="margin-bottom: 16px; padding: 12px; border: 1px solid #ccc; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+    <div>
+        <label for="orderId">Order ID:</label>
+        <input type="text" id="orderId" name="orderId" th:value="${orderId}" placeholder="Search order...">
+    </div>
+
+    <div>
+        <label for="minAmount">Min Amount:</label>
+        <input type="number" step="0.01" id="minAmount" name="minAmount" th:value="${minAmount}" placeholder="0.00" style="width: 90px;">
+    </div>
+
+    <div>
+        <label for="maxAmount">Max Amount:</label>
+        <input type="number" step="0.01" id="maxAmount" name="maxAmount" th:value="${maxAmount}" placeholder="9999.00" style="width: 90px;">
+    </div>
+
+    <div>
+        <label for="status">Status:</label>
+        <select id="status" name="status">
+            <option value="">-- All --</option>
+            <option value="OPEN" th:selected="${status == 'OPEN'}">OPEN</option>
+            <option value="CLOSED" th:selected="${status == 'CLOSED'}">CLOSED</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortBy">Sort by:</label>
+        <select id="sortBy" name="sortBy">
+            <option value="id" th:selected="${sortBy == 'id'}">ID</option>
+            <option value="orderId" th:selected="${sortBy == 'orderId'}">Order ID</option>
+            <option value="totalAmount" th:selected="${sortBy == 'totalAmount'}">Total Amount</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortDir">Direction:</label>
+        <select id="sortDir" name="sortDir">
+            <option value="asc" th:selected="${sortDir == 'asc'}">Ascending (ASC)</option>
+            <option value="desc" th:selected="${sortDir == 'desc'}">Descending (DESC)</option>
+        </select>
+    </div>
+
+    <div>
+        <button type="submit">Apply</button>
+        <a th:href="@{/bill}" style="margin-left: 8px;">Reset</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="8" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Order ID</th>
-        <th>Total Amount</th>
+        <th>
+            <a th:href="@{/bill(orderId=${orderId}, minAmount=${minAmount}, maxAmount=${maxAmount}, status=${status}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                ID <span th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/bill(orderId=${orderId}, minAmount=${minAmount}, maxAmount=${maxAmount}, status=${status}, sortBy='orderId', sortDir=${sortBy == 'orderId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Order ID <span th:if="${sortBy == 'orderId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/bill(orderId=${orderId}, minAmount=${minAmount}, maxAmount=${maxAmount}, status=${status}, sortBy='totalAmount', sortDir=${sortBy == 'totalAmount' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Total Amount <span th:if="${sortBy == 'totalAmount'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
         <th>Status</th>
         <th>Action</th>
     </tr>
     </thead>
 
     <tbody>
+    <tr th:if="${#lists.isEmpty(bills)}">
+        <td colspan="5" style="text-align: center;">No bills found matching the selected criteria.</td>
+    </tr>
     <tr th:each="item : ${bills}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.orderId}"></td>

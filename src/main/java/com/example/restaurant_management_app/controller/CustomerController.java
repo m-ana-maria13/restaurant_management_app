@@ -27,11 +27,11 @@ public class CustomerController {
         this.customerService = customerService;
     }
 
-    @GetMapping
-    public String getAllCustomers(Model model) {
-        model.addAttribute("customers", customerService.getAllCustomers());
-        return "customer/index";
-    }
+//    @GetMapping
+//    public String getAllCustomers(Model model) {
+//        model.addAttribute("customers", customerService.getAllCustomers());
+//        return "customer/index";
+//    }
 
     @GetMapping("/new")
     public String showForm(Model model) {
@@ -122,5 +122,22 @@ public class CustomerController {
             return "customer/form";
         }
         return "redirect:/customer";
+    }
+    @GetMapping
+    public String getAllCustomers(@RequestParam(required = false) String name,
+                                  @RequestParam(required = false) Double minDiscount,
+                                  @RequestParam(required = false) Double maxDiscount,
+                                  @RequestParam(required = false) Boolean hasOrders,
+                                  @RequestParam(defaultValue = "id") String sortBy,
+                                  @RequestParam(defaultValue = "asc") String sortDir,
+                                  Model model) {
+        model.addAttribute("customers", customerService.getFilteredAndSortedCustomers(name, minDiscount, maxDiscount, hasOrders, sortBy, sortDir));
+        model.addAttribute("name", name);
+        model.addAttribute("minDiscount", minDiscount);
+        model.addAttribute("maxDiscount", maxDiscount);
+        model.addAttribute("hasOrders", hasOrders);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        return "customer/index";
     }
 }

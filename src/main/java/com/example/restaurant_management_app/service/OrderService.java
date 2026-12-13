@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -386,4 +387,65 @@ public class OrderService {
 
         return savedOrder;
     }
+
+
+    //sort and filter
+
+    public List<Order> getFilteredAndSortedOrders(String customerId,
+                                                  Order.Status status,
+                                                  Boolean takeAway,
+                                                  String sortBy,
+                                                  String sortDir) {
+        List<Order> result = new ArrayList<>();
+        for (Order o : currentRepo().findAll()) {
+            // 1. Filtru Customer ID (conține textul, ignorând majusculele)
+            if (customerId != null && !customerId.isBlank()) {
+                if (o.getCustomerId() == null ||
+                        !o.getCustomerId().toLowerCase().contains(customerId.trim().toLowerCase())) {
+                    continue;
+                }
+            }
+            // 2. Filtru Status (OPEN / CLOSED)
+            if (status != null && o.getStatus() != status) {
+                continue;
+            }
+            // 3. Filtru Take Away (Yes / No)
+            if (takeAway != null) {
+                boolean orderTakeAway = o.getTakeAway() != null && o.getTakeAway();
+                if (orderTakeAway != takeAway) {
+                    continue;
+                }
+            }
+            result.add(o);
+        }
+
+        // Sortare
+        String field = (sortBy == null || sortBy.isBlank()) ? "id" : sortBy;
+        boolean desc = "desc".equalsIgnoreCase(sortDir);
+
+        Comparator<Order> comparator = switch (field) {
+            case "customerId" -> Comparator.comparing(
+                    o -> o.getCustomerId() != null ? o.getCustomerId() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+            case "status" -> Comparator.comparing(
+                    o -> o.getStatus() != null ? o.getStatus().name() : ""
+            );
+            case "tableId" -> Comparator.comparing(
+                    o -> o.getTableId() != null ? o.getTableId() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+            default -> Comparator.comparing(
+                    o -> o.getId() != null ? o.getId() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+        };
+
+        if (desc) {
+            comparator = comparator.reversed();
+        }
+        result.sort(comparator);
+        return result;
+    }
+
 }

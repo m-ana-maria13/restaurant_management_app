@@ -22,11 +22,11 @@ public class MenuItemController {
         this.menuItemService = menuItemService;
     }
 
-    @GetMapping
-    public String getAllMenuItems(Model model) {
-        model.addAttribute("menuItems", menuItemService.getAll());
-        return "menuItem/index";
-    }
+//    @GetMapping
+//    public String getAllMenuItems(Model model) {
+//        model.addAttribute("menuItems", menuItemService.getAll());
+//        return "menuItem/index";
+//    }
 
     @GetMapping("/new")
     public String showForm(Model model) {
@@ -106,5 +106,20 @@ public class MenuItemController {
             return "menuItem/form";
         }
         return "redirect:/menuItem";
+    }
+    @GetMapping
+    public String getAllMenuItems(@RequestParam(required = false) String name,
+                                  @RequestParam(required = false) Double minPrice,
+                                  @RequestParam(required = false) Double maxPrice,
+                                  @RequestParam(defaultValue = "id") String sortBy,
+                                  @RequestParam(defaultValue = "asc") String sortDir,
+                                  Model model) {
+        model.addAttribute("menuItems", menuItemService.getFilteredAndSortedMenuItems(name, minPrice, maxPrice, sortBy, sortDir));
+        model.addAttribute("name", name);
+        model.addAttribute("minPrice", minPrice);
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        return "menuItem/index";
     }
 }

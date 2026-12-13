@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -125,6 +127,70 @@ public class CustomerService {
 
         currentRepo().save(customer);
         return customer;
+    }
+
+    public List<Customer> getFilteredAndSortedCustomers(String name,
+                                                        Double minDiscount,
+                                                        Double maxDiscount,
+                                                        Boolean hasOrders,
+                                                        String sortBy,
+                                                        String sortDir) {
+        List<Customer> result = new ArrayList<>();
+        for (Customer c : currentRepo().findAll()) {
+            // 1. Filtru Name
+            if (name != null && !name.isBlank()) {
+                if (c.getName() == null ||
+                        !c.getName().toLowerCase().contains(name.trim().toLowerCase())) {
+                    continue;
+                }
+            }
+
+            // 2. Filtru Discount minim / maxim
+            if (minDiscount != null && c.getDiscount() < minDiscount) {
+                continue;
+            }
+            if (maxDiscount != null && c.getDiscount() > maxDiscount) {
+                continue;
+            }
+
+            // 3. Filtru Has Orders (Yes / No)
+            if (hasOrders != null) {
+                int orderCount = (c.getOrders() != null) ? c.getOrders().size() : 0;
+                if (hasOrders && orderCount == 0) {
+                    continue;
+                }
+                if (!hasOrders && orderCount > 0) {
+                    continue;
+                }
+            }
+
+            result.add(c);
+        }
+
+        // Sortare
+        String field = (sortBy == null || sortBy.isBlank()) ? "id" : sortBy;
+        boolean desc = "desc".equalsIgnoreCase(sortDir);
+
+        Comparator<Customer> comparator = switch (field) {
+            case "name" -> Comparator.comparing(
+                    c -> c.getName() != null ? c.getName() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+            case "discount" -> Comparator.comparingDouble(Customer::getDiscount);
+            case "orders" -> Comparator.comparingInt(
+                    c -> c.getOrders() != null ? c.getOrders().size() : 0
+            );
+            default -> Comparator.comparing(
+                    c -> c.getId() != null ? c.getId() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+        };
+
+        if (desc) {
+            comparator = comparator.reversed();
+        }
+        result.sort(comparator);
+        return result;
     }
 
 }

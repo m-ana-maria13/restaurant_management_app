@@ -18,17 +18,73 @@
     <a th:href="@{/menuItem/new}">Add New Menu Item</a>
 </p>
 
+<!-- Zona de filtrare și sortare -->
+<form th:action="@{/menuItem}" method="get"
+      style="margin-bottom: 16px; padding: 12px; border: 1px solid #ccc; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+    <div>
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" th:value="${name}" placeholder="Search item...">
+    </div>
+
+    <div>
+        <label for="minPrice">Min Price:</label>
+        <input type="number" step="0.01" min="0" id="minPrice" name="minPrice" th:value="${minPrice}" placeholder="0.00" style="width: 90px;">
+    </div>
+
+    <div>
+        <label for="maxPrice">Max Price:</label>
+        <input type="number" step="0.01" min="0" id="maxPrice" name="maxPrice" th:value="${maxPrice}" placeholder="999.00" style="width: 90px;">
+    </div>
+
+    <div>
+        <label for="sortBy">Sort by:</label>
+        <select id="sortBy" name="sortBy">
+            <option value="id" th:selected="${sortBy == 'id'}">ID</option>
+            <option value="name" th:selected="${sortBy == 'name'}">Name</option>
+            <option value="price" th:selected="${sortBy == 'price'}">Price</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortDir">Direction:</label>
+        <select id="sortDir" name="sortDir">
+            <option value="asc" th:selected="${sortDir == 'asc'}">Ascending (ASC)</option>
+            <option value="desc" th:selected="${sortDir == 'desc'}">Descending (DESC)</option>
+        </select>
+    </div>
+
+    <div>
+        <button type="submit">Apply</button>
+        <a th:href="@{/menuItem}" style="margin-left: 8px;">Reset</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="8" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Price</th>
+        <th>
+            <a th:href="@{/menuItem(name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                ID <span th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/menuItem(name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice}, sortBy='name', sortDir=${sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Name <span th:if="${sortBy == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/menuItem(name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice}, sortBy='price', sortDir=${sortBy == 'price' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Price <span th:if="${sortBy == 'price'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
         <th>Action</th>
     </tr>
     </thead>
 
     <tbody>
+    <tr th:if="${#lists.isEmpty(menuItems)}">
+        <td colspan="4" style="text-align: center;">No menu items found matching the selected criteria.</td>
+    </tr>
     <tr th:each="item : ${menuItems}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>

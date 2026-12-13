@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -196,5 +198,63 @@ public class BillService {
         }
 
         return subtotal - ((discount / 100) * subtotal);
+    }
+    public List<Bill> getFilteredAndSortedBills(String orderId,
+                                                Double minAmount,
+                                                Double maxAmount,
+                                                String status,
+                                                String sortBy,
+                                                String sortDir) {
+        List<Bill> result = new ArrayList<>();
+        for (Bill b : currentRepo().findAll()) {
+            // 1. Filtru Order ID
+            if (orderId != null && !orderId.isBlank()) {
+                if (b.getOrderId() == null ||
+                        !b.getOrderId().toLowerCase().contains(orderId.trim().toLowerCase())) {
+                    continue;
+                }
+            }
+
+            // 2. Filtru sumă minimă / maximă
+            if (minAmount != null && b.getTotalAmount() < minAmount) {
+                continue;
+            }
+            if (maxAmount != null && b.getTotalAmount() > maxAmount) {
+                continue;
+            }
+
+            // 3. Filtru Status (OPEN / CLOSED)
+            if (status != null && !status.isBlank()) {
+                Order order = orderService.getOrderById(b.getOrderId());
+                String currentStatus = (order != null) ? order.getStatus().name() : "CLOSED";
+                if (!status.equalsIgnoreCase(currentStatus)) {
+                    continue;
+                }
+            }
+
+            result.add(b);
+        }
+
+        // Sortare
+        String field = (sortBy == null || sortBy.isBlank()) ? "id" : sortBy;
+        boolean desc = "desc".equalsIgnoreCase(sortDir);
+
+        Comparator<Bill> comparator = switch (field) {
+            case "orderId" -> Comparator.comparing(
+                    b -> b.getOrderId() != null ? b.getOrderId() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+            case "totalAmount" -> Comparator.comparingDouble(Bill::getTotalAmount);
+            default -> Comparator.comparing(
+                    b -> b.getId() != null ? b.getId() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+        };
+
+        if (desc) {
+            comparator = comparator.reversed();
+        }
+        result.sort(comparator);
+        return result;
     }
 }

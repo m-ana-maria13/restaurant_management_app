@@ -18,19 +18,91 @@
     <a th:href="@{/order/new}">Create New Order</a>
 </p>
 
+<!-- Zona de filtrare și sortare -->
+<form th:action="@{/order}" method="get"
+      style="margin-bottom: 16px; padding: 12px; border: 1px solid #ccc; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+    <div>
+        <label for="customerId">Customer ID:</label>
+        <input type="text" id="customerId" name="customerId" th:value="${customerId}" placeholder="Search customer...">
+    </div>
+
+    <div>
+        <label for="status">Status:</label>
+        <select id="status" name="status">
+            <option value="">-- All --</option>
+            <option th:each="st : ${T(com.example.restaurant_management_app.model.Order.Status).values()}"
+                    th:value="${st}"
+                    th:text="${st}"
+                    th:selected="${st == status}">
+            </option>
+        </select>
+    </div>
+
+    <div>
+        <label for="takeAway">Take Away:</label>
+        <select id="takeAway" name="takeAway">
+            <option value="">-- All --</option>
+            <option value="true" th:selected="${takeAway != null and takeAway}">Yes</option>
+            <option value="false" th:selected="${takeAway != null and !takeAway}">No</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortBy">Sort by:</label>
+        <select id="sortBy" name="sortBy">
+            <option value="id" th:selected="${sortBy == 'id'}">ID</option>
+            <option value="customerId" th:selected="${sortBy == 'customerId'}">Customer ID</option>
+            <option value="tableId" th:selected="${sortBy == 'tableId'}">Table ID</option>
+            <option value="status" th:selected="${sortBy == 'status'}">Status</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortDir">Direction:</label>
+        <select id="sortDir" name="sortDir">
+            <option value="asc" th:selected="${sortDir == 'asc'}">Ascending (ASC)</option>
+            <option value="desc" th:selected="${sortDir == 'desc'}">Descending (DESC)</option>
+        </select>
+    </div>
+
+    <div>
+        <button type="submit">Apply</button>
+        <a th:href="@{/order}" style="margin-left: 8px;">Reset</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="8" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Customer ID</th>
-        <th>Table ID</th>
+        <th>
+            <a th:href="@{/order(customerId=${customerId}, status=${status}, takeAway=${takeAway}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                ID <span th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/order(customerId=${customerId}, status=${status}, takeAway=${takeAway}, sortBy='customerId', sortDir=${sortBy == 'customerId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Customer ID <span th:if="${sortBy == 'customerId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/order(customerId=${customerId}, status=${status}, takeAway=${takeAway}, sortBy='tableId', sortDir=${sortBy == 'tableId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Table ID <span th:if="${sortBy == 'tableId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
         <th>Take Away</th>
-        <th>Status</th>
+        <th>
+            <a th:href="@{/order(customerId=${customerId}, status=${status}, takeAway=${takeAway}, sortBy='status', sortDir=${sortBy == 'status' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Status <span th:if="${sortBy == 'status'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
         <th>Action</th>
     </tr>
     </thead>
 
     <tbody>
+    <tr th:if="${#lists.isEmpty(orders)}">
+        <td colspan="6" style="text-align: center;">No orders found matching the selected criteria.</td>
+    </tr>
     <tr th:each="item : ${orders}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.customerId}"></td>

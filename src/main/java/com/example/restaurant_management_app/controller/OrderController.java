@@ -34,11 +34,11 @@ public class OrderController {
         this.customerService = customerService;
     }
 
-    @GetMapping
-    public String getAllOrders(Model model) {
-        model.addAttribute("orders", orderService.getAllOrders());
-        return "order/index";
-    }
+//    @GetMapping
+//    public String getAllOrders(Model model) {
+//        model.addAttribute("orders", orderService.getAllOrders());
+//        return "order/index";
+//    }
 
     @GetMapping("/new")
     public String showForm(Model model) {
@@ -258,5 +258,25 @@ public class OrderController {
             return "order/form";
         }
         return "redirect:/order";
+    }
+
+
+    @GetMapping
+    public String getAllOrders(@RequestParam(required = false) String customerId,
+                               @RequestParam(required = false) Order.Status status,
+                               @RequestParam(required = false) Boolean takeAway,
+                               @RequestParam(defaultValue = "id") String sortBy,
+                               @RequestParam(defaultValue = "asc") String sortDir,
+                               Model model) {
+
+        List<Order> orders = orderService.getFilteredAndSortedOrders(customerId, status, takeAway, sortBy, sortDir);
+
+        model.addAttribute("orders", orders);
+        model.addAttribute("customerId", customerId);
+        model.addAttribute("status", status);
+        model.addAttribute("takeAway", takeAway);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        return "order/index";
     }
 }

@@ -18,23 +18,93 @@
     <a th:href="@{/customer/new}">Register New Customer</a>
 </p>
 
+<!-- Zona de filtrare și sortare -->
+<form th:action="@{/customer}" method="get"
+      style="margin-bottom: 16px; padding: 12px; border: 1px solid #ccc; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+    <div>
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" th:value="${name}" placeholder="Search name...">
+    </div>
+
+    <div>
+        <label for="minDiscount">Min Discount (%):</label>
+        <input type="number" step="1" min="0" max="70" id="minDiscount" name="minDiscount" th:value="${minDiscount}" placeholder="0" style="width: 75px;">
+    </div>
+
+    <div>
+        <label for="maxDiscount">Max Discount (%):</label>
+        <input type="number" step="1" min="0" max="70" id="maxDiscount" name="maxDiscount" th:value="${maxDiscount}" placeholder="70" style="width: 75px;">
+    </div>
+
+    <div>
+        <label for="hasOrders">Orders:</label>
+        <select id="hasOrders" name="hasOrders">
+            <option value="">-- All --</option>
+            <option value="true" th:selected="${hasOrders != null and hasOrders}">With Orders</option>
+            <option value="false" th:selected="${hasOrders != null and !hasOrders}">No Orders</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortBy">Sort by:</label>
+        <select id="sortBy" name="sortBy">
+            <option value="id" th:selected="${sortBy == 'id'}">ID</option>
+            <option value="name" th:selected="${sortBy == 'name'}">Name</option>
+            <option value="discount" th:selected="${sortBy == 'discount'}">Discount</option>
+            <option value="orders" th:selected="${sortBy == 'orders'}">Orders Count</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortDir">Direction:</label>
+        <select id="sortDir" name="sortDir">
+            <option value="asc" th:selected="${sortDir == 'asc'}">Ascending (ASC)</option>
+            <option value="desc" th:selected="${sortDir == 'desc'}">Descending (DESC)</option>
+        </select>
+    </div>
+
+    <div>
+        <button type="submit">Apply</button>
+        <a th:href="@{/customer}" style="margin-left: 8px;">Reset</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="8" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Discount</th>
-        <th>Orders</th>
+        <th>
+            <a th:href="@{/customer(name=${name}, minDiscount=${minDiscount}, maxDiscount=${maxDiscount}, hasOrders=${hasOrders}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                ID <span th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/customer(name=${name}, minDiscount=${minDiscount}, maxDiscount=${maxDiscount}, hasOrders=${hasOrders}, sortBy='name', sortDir=${sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Name <span th:if="${sortBy == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/customer(name=${name}, minDiscount=${minDiscount}, maxDiscount=${maxDiscount}, hasOrders=${hasOrders}, sortBy='discount', sortDir=${sortBy == 'discount' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Discount <span th:if="${sortBy == 'discount'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/customer(name=${name}, minDiscount=${minDiscount}, maxDiscount=${maxDiscount}, hasOrders=${hasOrders}, sortBy='orders', sortDir=${sortBy == 'orders' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Orders <span th:if="${sortBy == 'orders'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
         <th>Action</th>
     </tr>
     </thead>
 
     <tbody>
+    <tr th:if="${#lists.isEmpty(customers)}">
+        <td colspan="5" style="text-align: center;">No customers found matching the selected criteria.</td>
+    </tr>
     <tr th:each="item : ${customers}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
         <td th:text="${item.discount}"></td>
-        <td th:text="${item.orders.size()}"></td>
+        <td th:text="${item.orders != null ? item.orders.size() : 0}"></td>
 
         <td style="display: flex; flex-direction: column; gap: 6px;">
             <form th:action="@{/customer/details/{id}(id=${item.id})}" method="get" style="margin: 0;">

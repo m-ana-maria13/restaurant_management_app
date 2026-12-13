@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -74,5 +75,57 @@ public class ChefService {
     public Chef update(Chef chef) {
         existingChef(chef.getId());
         return (Chef) staffService.update(chef);
+    }
+    public List<Chef> getFilteredAndSortedChefs(String name,
+                                                String specialization,
+                                                Staff.Status status,
+                                                String sortBy,
+                                                String sortDir) {
+        List<Chef> result = new ArrayList<>();
+        for (Chef c : getAll()) {
+            if (name != null && !name.isBlank()) {
+                if (c.getName() == null ||
+                        !c.getName().toLowerCase().contains(name.trim().toLowerCase())) {
+                    continue;
+                }
+            }
+            if (specialization != null && !specialization.isBlank()) {
+                if (c.getSpecialization() == null ||
+                        !c.getSpecialization().toLowerCase().contains(specialization.trim().toLowerCase())) {
+                    continue;
+                }
+            }
+            if (status != null && c.getStatus() != status) {
+                continue;
+            }
+            result.add(c);
+        }
+
+        String field = (sortBy == null || sortBy.isBlank()) ? "id" : sortBy;
+        boolean desc = "desc".equalsIgnoreCase(sortDir);
+
+        Comparator<Chef> comparator = switch (field) {
+            case "name" -> Comparator.comparing(
+                    c -> c.getName() != null ? c.getName() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+            case "specialization" -> Comparator.comparing(
+                    c -> c.getSpecialization() != null ? c.getSpecialization() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+            case "status" -> Comparator.comparing(
+                    c -> c.getStatus() != null ? c.getStatus().name() : ""
+            );
+            default -> Comparator.comparing(
+                    c -> c.getId() != null ? c.getId() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+        };
+
+        if (desc) {
+            comparator = comparator.reversed();
+        }
+        result.sort(comparator);
+        return result;
     }
 }
