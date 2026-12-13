@@ -2,6 +2,7 @@ package com.example.restaurant_management_app.controller;
 
 import com.example.restaurant_management_app.exception.BusinessValidationException;
 import com.example.restaurant_management_app.model.Server;
+import com.example.restaurant_management_app.model.Staff;
 import com.example.restaurant_management_app.service.ServerService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,8 +23,20 @@ public class ServerController {
     }
 
     @GetMapping
-    public String getAllServer(Model model) {
-        model.addAttribute("servers", serverService.getAll());
+    public String getAllServer(@RequestParam(required = false) String name,
+                               @RequestParam(required = false) String designation,
+                               @RequestParam(required = false) Staff.Status status,
+                               @RequestParam(required = false, defaultValue = "id") String sortBy,
+                               @RequestParam(required = false, defaultValue = "asc") String sortDir,
+                               Model model) {
+        model.addAttribute("servers", serverService.getFilteredAndSortedServers(
+                name, designation, status, sortBy, sortDir
+        ));
+        model.addAttribute("name", name);
+        model.addAttribute("designation", designation);
+        model.addAttribute("status", status);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
         return "server/index";
     }
 

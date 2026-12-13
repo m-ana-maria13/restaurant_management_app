@@ -26,8 +26,22 @@ public class TableController {
     }
 
     @GetMapping
-    public String getAllTables(Model model) {
-        model.addAttribute("tables", tableService.getAllTables());
+    public String getAllTables(@RequestParam(required = false) String id,
+                               @RequestParam(required = false) Integer minPeople,
+                               @RequestParam(required = false) Integer maxPeople,
+                               @RequestParam(required = false) String status,
+                               @RequestParam(required = false, defaultValue = "id") String sortBy,
+                               @RequestParam(required = false, defaultValue = "asc") String sortDir,
+                               Model model) {
+        model.addAttribute("tables", tableService.getFilteredAndSortedTables(
+                id, minPeople, maxPeople, status, sortBy, sortDir
+        ));
+        model.addAttribute("id", id);
+        model.addAttribute("minPeople", minPeople);
+        model.addAttribute("maxPeople", maxPeople);
+        model.addAttribute("status", status);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
         return "table/index";
     }
 

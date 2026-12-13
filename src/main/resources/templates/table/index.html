@@ -18,18 +18,88 @@
     <a th:href="@{/table/new}">Add New Table</a>
 </p>
 
+<!-- Zona de filtrare și sortare -->
+<form th:action="@{/table}" method="get"
+      style="margin-bottom: 16px; padding: 12px; border: 1px solid #ccc; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+    <div>
+        <label for="id">Table ID:</label>
+        <input type="text" id="id" name="id" th:value="${id}" placeholder="Search table ID...">
+    </div>
+
+    <div>
+        <label for="minPeople">Min People:</label>
+        <input type="number" min="1" id="minPeople" name="minPeople" th:value="${minPeople}" placeholder="1" style="width: 80px;">
+    </div>
+
+    <div>
+        <label for="maxPeople">Max People:</label>
+        <input type="number" min="1" id="maxPeople" name="maxPeople" th:value="${maxPeople}" placeholder="20" style="width: 80px;">
+    </div>
+
+    <div>
+        <label for="status">Status:</label>
+        <select id="status" name="status">
+            <option value="">-- All --</option>
+            <option value="FREE" th:selected="${status == 'FREE'}">FREE</option>
+            <option value="OCCUPIED" th:selected="${status == 'OCCUPIED'}">OCCUPIED</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortBy">Sort by:</label>
+        <select id="sortBy" name="sortBy">
+            <option value="id" th:selected="${sortBy == 'id'}">ID</option>
+            <option value="numberPeople" th:selected="${sortBy == 'numberPeople'}">Number of People</option>
+            <option value="occupiedStatus" th:selected="${sortBy == 'occupiedStatus'}">Status</option>
+            <option value="ordersCount" th:selected="${sortBy == 'ordersCount'}">Orders Count</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortDir">Direction:</label>
+        <select id="sortDir" name="sortDir">
+            <option value="asc" th:selected="${sortDir == 'asc'}">Ascending (ASC)</option>
+            <option value="desc" th:selected="${sortDir == 'desc'}">Descending (DESC)</option>
+        </select>
+    </div>
+
+    <div>
+        <button type="submit">Apply</button>
+        <a th:href="@{/table}" style="margin-left: 8px;">Reset</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="8" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Number of People</th>
-        <th>Occupied Status</th>
-        <th>Orders</th>
+        <th>
+            <a th:href="@{/table(id=${id}, minPeople=${minPeople}, maxPeople=${maxPeople}, status=${status}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                ID <span th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/table(id=${id}, minPeople=${minPeople}, maxPeople=${maxPeople}, status=${status}, sortBy='numberPeople', sortDir=${sortBy == 'numberPeople' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Number of People <span th:if="${sortBy == 'numberPeople'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/table(id=${id}, minPeople=${minPeople}, maxPeople=${maxPeople}, status=${status}, sortBy='occupiedStatus', sortDir=${sortBy == 'occupiedStatus' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Status <span th:if="${sortBy == 'occupiedStatus'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/table(id=${id}, minPeople=${minPeople}, maxPeople=${maxPeople}, status=${status}, sortBy='ordersCount', sortDir=${sortBy == 'ordersCount' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Orders <span th:if="${sortBy == 'ordersCount'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
         <th>Action</th>
     </tr>
     </thead>
 
     <tbody>
+    <tr th:if="${#lists.isEmpty(tables)}">
+        <td colspan="5" style="text-align: center;">No tables found matching the selected criteria.</td>
+    </tr>
     <tr th:each="item : ${tables}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.numberPeople}"></td>

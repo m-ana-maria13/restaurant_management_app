@@ -6,6 +6,7 @@ import com.example.restaurant_management_app.repository.IRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -151,5 +152,65 @@ public class TableService {
 
         currentRepo().save(table);
         return table;
+    }
+    public List<Table> getFilteredAndSortedTables(String id,
+                                                  Integer minPeople,
+                                                  Integer maxPeople,
+                                                  String status,
+                                                  String sortBy,
+                                                  String sortDir) {
+        List<Table> result = new ArrayList<>();
+        for (Table t : currentRepo().findAll()) {
+            // 1. Filtru Table ID
+            if (id != null && !id.isBlank()) {
+                if (t.getId() == null ||
+                        !t.getId().toLowerCase().contains(id.trim().toLowerCase())) {
+                    continue;
+                }
+            }
+
+            // 2. Filtru număr minim / maxim de oameni așezați (numberPeople)
+            if (minPeople != null && t.getNumberPeople() < minPeople) {
+                continue;
+            }
+            if (maxPeople != null && t.getNumberPeople() > maxPeople) {
+                continue;
+            }
+
+            // 3. Filtru Status (FREE / OCCUPIED)
+            if (status != null && !status.isBlank()) {
+                String currentStatus = (t.getOccupiedStatus() != null) ? t.getOccupiedStatus().name() : "FREE";
+                if (!status.equalsIgnoreCase(currentStatus)) {
+                    continue;
+                }
+            }
+
+            result.add(t);
+        }
+
+        // Sortare
+        String field = (sortBy == null || sortBy.isBlank()) ? "id" : sortBy;
+        boolean desc = "desc".equalsIgnoreCase(sortDir);
+
+        Comparator<Table> comparator = switch (field) {
+            case "numberPeople" -> Comparator.comparingInt(Table::getNumberPeople);
+            case "occupiedStatus" -> Comparator.comparing(
+                    t -> t.getOccupiedStatus() != null ? t.getOccupiedStatus().name() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+            case "ordersCount" -> Comparator.comparingInt(
+                    t -> t.getOrders() != null ? t.getOrders().size() : 0
+            );
+            default -> Comparator.comparing(
+                    t -> t.getId() != null ? t.getId() : "",
+                    String.CASE_INSENSITIVE_ORDER
+            );
+        };
+
+        if (desc) {
+            comparator = comparator.reversed();
+        }
+        result.sort(comparator);
+        return result;
     }
 }

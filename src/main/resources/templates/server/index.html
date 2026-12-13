@@ -18,18 +18,86 @@
     <a th:href="@{/server/new}">Add New Server</a>
 </p>
 
+<!-- Zona de filtrare și sortare -->
+<form th:action="@{/server}" method="get"
+      style="margin-bottom: 16px; padding: 12px; border: 1px solid #ccc; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+    <div>
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" th:value="${name}" placeholder="Search name...">
+    </div>
+
+    <div>
+        <label for="designation">Designation:</label>
+        <input type="text" id="designation" name="designation" th:value="${designation}" placeholder="Search designation...">
+    </div>
+
+    <div>
+        <label for="status">Status:</label>
+        <select id="status" name="status">
+            <option value="">-- All --</option>
+            <option th:each="st : ${T(com.example.restaurant_management_app.model.Staff.Status).values()}"
+                    th:value="${st}"
+                    th:text="${st}"
+                    th:selected="${st == status}">
+            </option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortBy">Sort by:</label>
+        <select id="sortBy" name="sortBy">
+            <option value="id" th:selected="${sortBy == 'id'}">ID</option>
+            <option value="name" th:selected="${sortBy == 'name'}">Name</option>
+            <option value="designation" th:selected="${sortBy == 'designation'}">Designation</option>
+            <option value="status" th:selected="${sortBy == 'status'}">Status</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="sortDir">Direction:</label>
+        <select id="sortDir" name="sortDir">
+            <option value="asc" th:selected="${sortDir == 'asc'}">Ascending (ASC)</option>
+            <option value="desc" th:selected="${sortDir == 'desc'}">Descending (DESC)</option>
+        </select>
+    </div>
+
+    <div>
+        <button type="submit">Apply</button>
+        <a th:href="@{/server}" style="margin-left: 8px;">Reset</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="8" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Designation</th>
-        <th>Status</th>
+        <th>
+            <a th:href="@{/server(name=${name}, designation=${designation}, status=${status}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                ID <span th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/server(name=${name}, designation=${designation}, status=${status}, sortBy='name', sortDir=${sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Name <span th:if="${sortBy == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/server(name=${name}, designation=${designation}, status=${status}, sortBy='designation', sortDir=${sortBy == 'designation' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Designation <span th:if="${sortBy == 'designation'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/server(name=${name}, designation=${designation}, status=${status}, sortBy='status', sortDir=${sortBy == 'status' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                Status <span th:if="${sortBy == 'status'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+            </a>
+        </th>
         <th>Action</th>
     </tr>
     </thead>
 
     <tbody>
+    <tr th:if="${#lists.isEmpty(servers)}">
+        <td colspan="5" style="text-align: center;">No servers found matching the selected criteria.</td>
+    </tr>
     <tr th:each="item : ${servers}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
